@@ -1,0 +1,69 @@
+/* GitHub's palettes for highlight.js, for both colour modes. */
+.code {
+    --code-comment: #59636e;
+    --code-keyword: #cf222e;
+    --code-title: #8250df;
+    --code-constant: #0550ae;
+    --code-string: #0a3069;
+    --code-builtin: #953800;
+    --code-tag: #116329;
+    tab-size: 4;
+}
+
+.dark .code {
+    --code-comment: #9198a1;
+    --code-keyword: #ff7b72;
+    --code-title: #d2a8ff;
+    --code-constant: #79c0ff;
+    --code-string: #a5d6ff;
+    --code-builtin: #ffa657;
+    --code-tag: #7ee787;
+}
+
+.code :is(.hljs-comment, .hljs-formula) {
+    color: var(--code-comment);
+}
+
+.code :is(.hljs-doctag, .hljs-keyword, .hljs-template-tag, .hljs-template-variable, .hljs-type) {
+    color: var(--code-keyword);
+}
+
+.code .hljs-title {
+    color: var(--code-title);
+}
+
+.code
+    :is(
+        .hljs-attr,
+        .hljs-attribute,
+        .hljs-literal,
+        .hljs-meta,
+        .hljs-number,
+        .hljs-operator,
+        .hljs-selector-attr,
+        .hljs-selector-class,
+        .hljs-selector-id,
+        .hljs-variable
+    ) {
+    color: var(--code-constant);
+}
+
+.code :is(.hljs-regexp, .hljs-string) {
+    color: var(--code-string);
+}
+
+.code :is(.hljs-built_in, .hljs-symbol) {
+    color: var(--code-builtin);
+}
+
+.code :is(.hljs-name, .hljs-quote, .hljs-selector-pseudo, .hljs-selector-tag) {
+    color: var(--code-tag);
+}
+
+.code .hljs-emphasis {
+    font-style: italic;
+}
+
+.code .hljs-strong {
+    font-weight: 600;
+}

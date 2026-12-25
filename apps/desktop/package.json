@@ -1,0 +1,26 @@
+{
+    "name": "@dropsilk/desktop",
+    "version": "4.0.0",
+    "private": true,
+    "type": "module",
+    "description": "DropSilk for Windows, macOS and Linux",
+    "author": "Ahmed medy17 <ahmed@dropsilk.xyz> (https://github.com/medy17)",
+    "homepage": "https://dropsilk.xyz",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/medy17/dropsilk.git"
+    },
+    "main": "dist/main.cjs",
+    "scripts": {
+        "dev": "bun run bundle && bun scripts/dev.ts",
+        "build": "bun run --filter @dropsilk/web build && bun run bundle && electron-builder",
+        "bundle": "bun build src/main.ts src/preload.ts src/screen-picker-preload.ts --outdir dist --target node --format cjs --external electron --entry-naming \"[name].cjs\"",
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.12",
+        "electron": "^45.8.2",
+        "electron-builder": "^26.18.0",
+        "typescript": "^7.1.2"
+    }
+}

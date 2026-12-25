@@ -1,0 +1,25 @@
+@keyframes code-entry-shake {
+    20%,
+    80% {
+        transform: translateX(2px);
+    }
+    30%,
+    50%,
+    70% {
+        transform: translateX(-4px);
+    }
+    40%,
+    60% {
+        transform: translateX(4px);
+    }
+}
+
+.code-entry-shake {
+    animation: code-entry-shake 0.5s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .code-entry-shake {
+        animation: none;
+    }
+}

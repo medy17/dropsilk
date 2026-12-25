@@ -1,0 +1,23 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+    "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true, "defaultBranch": "main" },
+    "files": {
+        "includes": ["**", "!**/routeTree.gen.ts", "!**/convex/_generated", "!**/public"]
+    },
+    "css": { "parser": { "tailwindDirectives": true } },
+    "formatter": { "indentStyle": "space", "indentWidth": 4, "lineWidth": 100 },
+    "linter": {
+        "rules": {
+            "a11y": { "noSvgWithoutTitle": "off", "useSemanticElements": "off" },
+            "correctness": { "noUnusedImports": "error", "useExhaustiveDependencies": "error" },
+            "style": {
+                "noNonNullAssertion": "off",
+                "useSelfClosingElements": { "fix": "safe", "level": "warn" },
+                "useTemplate": { "fix": "safe", "level": "warn" }
+            },
+            "complexity": { "noImportantStyles": "off" },
+            "suspicious": { "noArrayIndexKey": "off", "noExplicitAny": "error" }
+        }
+    },
+    "javascript": { "formatter": { "semicolons": "asNeeded", "trailingCommas": "none" } }
+}

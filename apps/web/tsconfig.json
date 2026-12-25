@@ -1,0 +1,21 @@
+{
+    "compilerOptions": {
+        "jsx": "react-jsx",
+        "target": "ES2023",
+        "lib": ["ES2024", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "types": ["vite/client", "node", "dom-webcodecs"],
+        "allowImportingTsExtensions": true,
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "strict": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true,
+        "paths": { "@/*": ["./src/*"] }
+    },
+    "include": ["src", "scripts", "vite.config.ts"]
+}

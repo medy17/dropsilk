@@ -1,0 +1,34 @@
+appId: com.dropsilk.app
+productName: DropSilk
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+directories:
+    output: release
+# Everything is bundled, so the app has no dependencies to install or copy.
+npmRebuild: false
+files:
+    - dist/**
+    - static/**
+    - "!**/node_modules/**"
+    - from: ../web/.output/public
+      to: web
+electronFuses:
+    runAsNode: false
+    enableNodeOptionsEnvironmentVariable: false
+    enableNodeCliInspectArguments: false
+    onlyLoadAppFromAsar: true
+win:
+    target: nsis
+    icon: ../web/public/favicons/favicon-512x512.png
+mac:
+    target: dmg
+    category: public.app-category.utilities
+    icon: ../web/public/favicons/favicon-512x512.png
+    # Apple Silicon refuses to start unsigned apps. This needs no certificate.
+    identity: "-"
+    hardenedRuntime: false
+    extendInfo:
+        NSCameraUsageDescription: DropSilk uses the camera to scan the QR code of a flight.
+linux:
+    target: AppImage
+    category: Network
+    icon: ../web/public/favicons/favicon-512x512.png

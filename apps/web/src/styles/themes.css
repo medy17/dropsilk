@@ -1,0 +1,487 @@
+/* DropSilk's colour palettes. globals.css maps these onto the shadcn tokens. */
+:root {
+    --theme-page: #ffffff;
+    --theme-panel: #ffffff;
+    --theme-primary: #5bcefa;
+    --theme-secondary: #f5a9b8;
+    --theme-border: #f5a9b8;
+    --theme-dropzone: #fafdff;
+    --theme-dropzone-border: #f5a9b8;
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(91, 206, 250, 0.12),
+        rgba(245, 169, 184, 0.08)
+    );
+    --theme-track: #e0e0e0;
+    --theme-success: #50c878;
+    --theme-danger: #ef4444;
+}
+
+.dark {
+    --theme-border: rgba(245, 169, 184, 0.4);
+    --theme-page: #000000;
+    --theme-panel: #09090b;
+    --theme-dropzone: rgba(255, 255, 255, 0.02);
+    --theme-dropzone-border: rgba(245, 169, 184, 0.25);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(91, 206, 250, 0.1),
+        rgba(245, 169, 184, 0.08)
+    );
+    --theme-track: #37373d;
+    --theme-success: #3ec6a8;
+    --theme-danger: #f87171;
+}
+
+:root[data-theme="aurora"] {
+    --theme-primary: #00f0ff;
+    --theme-secondary: #bf5af2;
+    --theme-border: rgba(0, 240, 255, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(0, 240, 255, 0.15),
+        rgba(191, 90, 242, 0.1)
+    );
+}
+
+:root[data-theme="aurora"].dark {
+    --theme-page: #1e2130;
+    --theme-panel: #23273a;
+    --theme-dropzone: rgba(0, 240, 255, 0.05);
+    --theme-dropzone-border: rgba(0, 240, 255, 0.3);
+    --theme-track: #363a4f;
+}
+
+:root[data-theme="biolume"] {
+    --theme-primary: #2dd4bf;
+    --theme-secondary: #0ea5e9;
+    --theme-border: rgba(45, 212, 191, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(45, 212, 191, 0.15),
+        rgba(14, 165, 233, 0.1)
+    );
+}
+
+:root[data-theme="biolume"].dark {
+    --theme-page: #020617;
+    --theme-panel: #042f2e;
+    --theme-dropzone: rgba(17, 94, 89, 0.15);
+    --theme-dropzone-border: rgba(45, 212, 191, 0.3);
+    --theme-track: #134e4a;
+}
+
+:root[data-theme="candy"] {
+    --theme-primary: #ff9eb5;
+    --theme-secondary: #c4b5fd;
+    --theme-border: rgba(255, 158, 181, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(255, 158, 181, 0.15),
+        rgba(196, 181, 253, 0.1)
+    );
+}
+
+:root[data-theme="candy"].dark {
+    --theme-page: #1f1a24;
+    --theme-panel: #2a2430;
+    --theme-dropzone: rgba(255, 158, 181, 0.04);
+    --theme-dropzone-border: rgba(255, 158, 181, 0.3);
+    --theme-track: #3d3442;
+}
+
+:root[data-theme="christmas"] {
+    --theme-primary: #ff3333;
+    --theme-secondary: #10b981;
+    --theme-border: rgba(255, 51, 51, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(255, 51, 51, 0.15),
+        rgba(16, 185, 129, 0.1)
+    );
+}
+
+:root[data-theme="christmas"].dark {
+    --theme-page: #0f0505;
+    --theme-panel: #1a0f0f;
+    --theme-dropzone: rgba(255, 51, 51, 0.05);
+    --theme-dropzone-border: rgba(255, 51, 51, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(255, 51, 51, 0.2),
+        rgba(16, 185, 129, 0.15)
+    );
+    --theme-track: #2b1d1d;
+    --theme-success: #10b981;
+    --theme-danger: #ff3333;
+}
+
+:root[data-theme="coffee"] {
+    --theme-primary: #d4b483;
+    --theme-secondary: #c19a6b;
+    --theme-border: rgba(212, 180, 131, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(212, 180, 131, 0.15),
+        rgba(193, 154, 107, 0.1)
+    );
+}
+
+:root[data-theme="coffee"].dark {
+    --theme-page: #1a1613;
+    --theme-panel: #26201b;
+    --theme-dropzone: rgba(212, 180, 131, 0.05);
+    --theme-dropzone-border: rgba(212, 180, 131, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(212, 180, 131, 0.15),
+        rgba(193, 154, 107, 0.1)
+    );
+    --theme-track: #3d332a;
+}
+
+:root[data-theme="cyber"] {
+    --theme-primary: #fcee0a;
+    --theme-secondary: #ff003c;
+    --theme-border: rgba(252, 238, 10, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(252, 238, 10, 0.15),
+        rgba(255, 0, 60, 0.1)
+    );
+}
+
+:root[data-theme="cyber"].dark {
+    --theme-page: #050505;
+    --theme-panel: #0f0f11;
+    --theme-dropzone: rgba(252, 238, 10, 0.03);
+    --theme-dropzone-border: rgba(252, 238, 10, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(252, 238, 10, 0.2),
+        rgba(255, 0, 60, 0.15)
+    );
+    --theme-track: #2a2a2a;
+}
+
+:root[data-theme="dracula"] {
+    --theme-primary: #bd93f9;
+    --theme-secondary: #ff79c6;
+    --theme-border: rgba(189, 147, 249, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(189, 147, 249, 0.15),
+        rgba(255, 121, 198, 0.1)
+    );
+}
+
+:root[data-theme="dracula"].dark {
+    --theme-page: #1e1f29;
+    --theme-panel: #282a36;
+    --theme-dropzone: rgba(68, 71, 90, 0.4);
+    --theme-dropzone-border: rgba(189, 147, 249, 0.4);
+    --theme-track: #44475a;
+    --theme-success: #50fa7b;
+    --theme-danger: #ff5555;
+}
+
+:root[data-theme="forest"] {
+    --theme-primary: #10b981;
+    --theme-secondary: #84cc16;
+    --theme-border: rgba(16, 185, 129, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(16, 185, 129, 0.12),
+        rgba(132, 204, 22, 0.08)
+    );
+}
+
+:root[data-theme="forest"].dark {
+    --theme-page: #14241e;
+    --theme-panel: #1a2e26;
+    --theme-dropzone: rgba(132, 204, 22, 0.05);
+    --theme-dropzone-border: rgba(16, 185, 129, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(16, 185, 129, 0.15),
+        rgba(132, 204, 22, 0.1)
+    );
+    --theme-track: #2a3d35;
+    --theme-success: #34d399;
+    --theme-danger: #fb7185;
+}
+
+:root[data-theme="miami"] {
+    --theme-primary: #ff71ce;
+    --theme-secondary: #01cdfe;
+    --theme-border: rgba(255, 113, 206, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(255, 113, 206, 0.15),
+        rgba(1, 205, 254, 0.1)
+    );
+}
+
+:root[data-theme="miami"].dark {
+    --theme-page: #201a2b;
+    --theme-panel: #2b213a;
+    --theme-dropzone: rgba(255, 113, 206, 0.05);
+    --theme-dropzone-border: rgba(255, 113, 206, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(255, 113, 206, 0.15),
+        rgba(1, 205, 254, 0.1)
+    );
+    --theme-track: #3e3354;
+}
+
+:root[data-theme="midnight"] {
+    --theme-primary: #7aa2f7;
+    --theme-secondary: #bb9af7;
+    --theme-border: rgba(122, 162, 247, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(122, 162, 247, 0.12),
+        rgba(187, 154, 247, 0.08)
+    );
+}
+
+:root[data-theme="midnight"].dark {
+    --theme-page: #16161e;
+    --theme-panel: #1a1b26;
+    --theme-dropzone: rgba(122, 162, 247, 0.05);
+    --theme-dropzone-border: rgba(122, 162, 247, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(122, 162, 247, 0.15),
+        rgba(187, 154, 247, 0.1)
+    );
+    --theme-track: #292e42;
+    --theme-success: #9ece6a;
+    --theme-danger: #f7768e;
+}
+
+:root[data-theme="nebula"] {
+    --theme-primary: #8b5cf6;
+    --theme-secondary: #d946ef;
+    --theme-border: rgba(139, 92, 246, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(139, 92, 246, 0.12),
+        rgba(217, 70, 239, 0.08)
+    );
+}
+
+:root[data-theme="nebula"].dark {
+    --theme-page: #1a1626;
+    --theme-panel: #241e33;
+    --theme-dropzone: rgba(139, 92, 246, 0.05);
+    --theme-dropzone-border: rgba(139, 92, 246, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(139, 92, 246, 0.15),
+        rgba(217, 70, 239, 0.1)
+    );
+    --theme-track: #342e43;
+}
+
+:root[data-theme="nord"] {
+    --theme-primary: #88c0d0;
+    --theme-secondary: #5e81ac;
+    --theme-border: rgba(136, 192, 208, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(136, 192, 208, 0.15),
+        rgba(94, 129, 172, 0.1)
+    );
+}
+
+:root[data-theme="nord"].dark {
+    --theme-page: #242933;
+    --theme-panel: #2e3440;
+    --theme-dropzone: rgba(136, 192, 208, 0.05);
+    --theme-dropzone-border: rgba(136, 192, 208, 0.3);
+    --theme-track: #3b4252;
+}
+
+:root[data-theme="ocean"] {
+    --theme-primary: #06b6d4;
+    --theme-secondary: #3b82f6;
+    --theme-border: rgba(6, 182, 212, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(6, 182, 212, 0.12),
+        rgba(59, 130, 246, 0.08)
+    );
+}
+
+:root[data-theme="ocean"].dark {
+    --theme-page: #102026;
+    --theme-panel: #162a33;
+    --theme-dropzone: rgba(6, 182, 212, 0.05);
+    --theme-dropzone-border: rgba(6, 182, 212, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(6, 182, 212, 0.15),
+        rgba(59, 130, 246, 0.1)
+    );
+    --theme-track: #263a44;
+}
+
+:root[data-theme="royal"] {
+    --theme-primary: #a855f7;
+    --theme-secondary: #fbbf24;
+    --theme-border: rgba(168, 85, 247, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(168, 85, 247, 0.12),
+        rgba(251, 191, 36, 0.08)
+    );
+}
+
+:root[data-theme="royal"].dark {
+    --theme-page: #13111f;
+    --theme-panel: #1e1b2e;
+    --theme-dropzone: rgba(168, 85, 247, 0.05);
+    --theme-dropzone-border: rgba(168, 85, 247, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(168, 85, 247, 0.15),
+        rgba(251, 191, 36, 0.1)
+    );
+    --theme-track: #2d2a40;
+}
+
+:root[data-theme="ruby"] {
+    --theme-primary: #f43f5e;
+    --theme-secondary: #f97316;
+    --theme-border: rgba(244, 63, 94, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(244, 63, 94, 0.12),
+        rgba(249, 115, 22, 0.08)
+    );
+}
+
+:root[data-theme="ruby"].dark {
+    --theme-page: #241414;
+    --theme-panel: #2e1a1a;
+    --theme-dropzone: rgba(244, 63, 94, 0.05);
+    --theme-dropzone-border: rgba(244, 63, 94, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(244, 63, 94, 0.15),
+        rgba(249, 115, 22, 0.1)
+    );
+    --theme-track: #3d2a2a;
+}
+
+:root[data-theme="sakura"] {
+    --theme-primary: #ffb7b2;
+    --theme-secondary: #ff69b4;
+    --theme-border: rgba(255, 183, 178, 0.5);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(255, 183, 178, 0.2),
+        rgba(255, 105, 180, 0.1)
+    );
+}
+
+:root[data-theme="sakura"].dark {
+    --theme-page: #1f1519;
+    --theme-panel: #2a1d23;
+    --theme-dropzone: rgba(255, 105, 180, 0.05);
+    --theme-dropzone-border: rgba(255, 183, 178, 0.3);
+    --theme-track: #422c36;
+}
+
+:root[data-theme="stealth"] {
+    --theme-primary: #d4d4d8;
+    --theme-secondary: #71717a;
+    --theme-border: rgba(113, 113, 122, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(228, 228, 231, 0.1),
+        rgba(113, 113, 122, 0.1)
+    );
+}
+
+:root[data-theme="stealth"].dark {
+    --theme-page: #09090b;
+    --theme-panel: #18181b;
+    --theme-dropzone: rgba(39, 39, 42, 0.5);
+    --theme-dropzone-border: rgba(113, 113, 122, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.05),
+        rgba(255, 255, 255, 0.02)
+    );
+    --theme-track: #27272a;
+    --theme-success: #ffffff;
+    --theme-danger: #7f1d1d;
+}
+
+:root[data-theme="sunset"] {
+    --theme-primary: #f6c177;
+    --theme-secondary: #eb6f92;
+    --theme-border: rgba(235, 111, 146, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(246, 193, 119, 0.12),
+        rgba(235, 111, 146, 0.08)
+    );
+}
+
+:root[data-theme="sunset"].dark {
+    --theme-page: #191724;
+    --theme-panel: #232136;
+    --theme-dropzone: rgba(235, 111, 146, 0.05);
+    --theme-dropzone-border: rgba(246, 193, 119, 0.3);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(246, 193, 119, 0.15),
+        rgba(235, 111, 146, 0.1)
+    );
+    --theme-track: #44415a;
+    --theme-success: #9ccfd8;
+    --theme-danger: #eb6f92;
+}
+
+:root[data-theme="terminal"] {
+    --theme-primary: #33ff00;
+    --theme-secondary: #008f11;
+    --theme-border: rgba(51, 255, 0, 0.3);
+    --theme-dropzone-active: linear-gradient(135deg, rgba(51, 255, 0, 0.15), rgba(0, 143, 17, 0.1));
+    --theme-success: #33ff00;
+    --theme-danger: #ff3300;
+}
+
+:root[data-theme="terminal"].dark {
+    --theme-page: #000000;
+    --theme-panel: #0a0a0a;
+    --theme-dropzone: rgba(0, 20, 0, 0.4);
+    --theme-dropzone-border: rgba(51, 255, 0, 0.4);
+    --theme-dropzone-active: linear-gradient(135deg, rgba(51, 255, 0, 0.2), rgba(0, 143, 17, 0.15));
+    --theme-track: #1a1a1a;
+}
+
+:root[data-theme="toxic"] {
+    --theme-primary: #ccff00;
+    --theme-secondary: #bf00ff;
+    --theme-border: rgba(204, 255, 0, 0.4);
+    --theme-dropzone-active: linear-gradient(
+        135deg,
+        rgba(204, 255, 0, 0.15),
+        rgba(191, 0, 255, 0.1)
+    );
+}
+
+:root[data-theme="toxic"].dark {
+    --theme-page: #000000;
+    --theme-panel: #121212;
+    --theme-dropzone: rgba(204, 255, 0, 0.05);
+    --theme-dropzone-border: rgba(204, 255, 0, 0.5);
+    --theme-track: #2a2a2a;
+    --theme-success: #ccff00;
+    --theme-danger: #ff0055;
+}

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+            # Installs the version in the `packageManager` field of package.json.
+            - uses: oven-sh/setup-bun@v2
+            - run: bun install --frozen-lockfile
+            - run: bun run lint
+            - run: bun run typecheck
+            - run: bun run test
+            - run: bun run build
+              env:
+                  # Only checks that the app builds. Nothing here connects to a backend.
+                  VITE_CONVEX_URL: https://example.convex.cloud
+                  VITE_CONVEX_SITE_URL: https://example.convex.site

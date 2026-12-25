@@ -1,435 +1,218 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/medy17/dropsilk/refs/heads/main/frontend/public/logo.webp" alt="DropSilk Logo" width="120" />
+  <img src="apps/web/public/logo.webp" alt="DropSilk logo" width="120" />
   <h1>DropSilk</h1>
   <p>
     <b>Unlimited. Secure. Swift.</b>
     <br />
-    <i>Instantly share files and screen, device-to-device. No cloud. No limits.</i>
+    <i>Instantly share files and your screen, device to device. No cloud. No limits.</i>
   </p>
 
   <p>
     <a href="https://dropsilk.xyz"><strong>Production Deployment »</strong></a> <br />
     <a href="https://dropsilk.vercel.app"><strong>Mirror »</strong></a> <br />
-    <a href="https://github.com/medy17/DropSilk_Backend"><strong>Backend Code »</strong></a>
+    <a href="ARCHITECTURE.md"><strong>Architecture »</strong></a>
   </p>
 
   <div>
-    <img src="https://img.shields.io/github/license/medy17/dropsilk?style=for-the-badge" alt="License"/>
-    <img src="https://img.shields.io/github/last-commit/medy17/dropsilk?style=for-the-badge" alt="Last Commit"/>
+    <img src="https://img.shields.io/github/license/medy17/dropsilk?style=for-the-badge" alt="License" />
+    <img src="https://img.shields.io/github/last-commit/medy17/dropsilk?style=for-the-badge" alt="Last commit" />
   </div>
 </div>
 
 ## Overview
 
-DropSilk is a modern, privacy-focused, peer-to-peer file transfer application built with WebRTC. It allows users to create temporary, private "flights" to directly share files of any size and stream their screen between two devices without ever storing data on a central server.
+DropSilk sends files, messages and your screen straight from one device to another. One person creates a
+**flight** and gets a six-character code. The other person joins with the code, a link or a QR code.
+Their browsers then connect to each other over WebRTC, and everything they exchange goes through that
+connection. A server introduces the two devices, but your files never pass through it. PowerPoint previews
+are the one exception, and they ask first.
 
-This project was born from the desire for a simple, fast, and secure way to move files between devices without the limitations of cloud storage, file size caps, or privacy concerns.
+It was born from the desire for a simple, fast and secure way to move files between devices, without the
+limits of cloud storage, file size caps or privacy concerns.
 
-### Key Features
+This README is about using, running and deploying DropSilk. To work on the code, read
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
--   **Direct P2P Transfers:** Files are sent directly between browsers using WebRTC for maximum speed and privacy.
--   **End-to-End Encrypted:** All transfers (files and screen sharing) are encrypted using DTLS and SRTP protocols.
--   **No File Size Limits:** Transfer large files without worrying about hitting a server-side limit.
--   **Desktop App Support:** DropSilk is available as a desktop app for Windows at the moment.
--   **Screen Sharing:** Securely share your screen with the connected peer, with adjustable quality settings.
--   **In-Browser File Previews:** Preview a wide range of file types directly in the browser before downloading:
-    -   Images (`jpg`, `png`, `gif`, `webp`, `svg`...)
-    -   Audio (`mp3`, `wav`, `ogg`...) with a waveform visualizer.
-    -   Documents (`pdf`, `docx`).
-    -   Spreadsheets (`xlsx`, `csv`).
-    -   Presentations (`pptx`).
-    -   Code & Text with syntax highlighting.
--   **High-Performance Architecture:**
-    -   **Web Worker:** File reading and chunking are offloaded to a background thread to keep the UI perfectly responsive.
-    -   **OPFS "Safe Mode":** For very large files, DropSilk can write directly to the Origin Private File System, preventing browser memory crashes.
-    -   **Zero-Cost Idle UI:** Animations are programmatically paused when hidden or disabled, ensuring the UI consumes no CPU at idle for a smooth experience.
-    -   **Adjustable Chunk Size:** Advanced users can tune transfer performance for their network conditions.
--   **Rich Transfer Management:**
-    -   Multi-file and folder uploads.
-    -   Drag-and-drop file selection.
-    -   Real-time progress, speed, and ETA calculation.
-    -   Drag-to-reorder sending queue.
-    -   Download all received files as a single ZIP archive.
--   **Modern UI/UX:**
-    -   Fully responsive design for desktop and mobile.
-    -   Beautiful animated aurora background.
-    -   Light & Dark themes.
-    -   Comprehensive settings panel for user preferences.
-    -   Guided onboarding for new users.
--   **Internationalization (i18n):** Full support for multiple languages.
+## Features
 
-### Screenshots & Demo
+- **File transfer**: any number of files or whole folders, picked or dropped anywhere on the page.
+  There is a queue that you can reorder and cancel from, with progress, speed and remaining time. A
+  transfer that loses its connection reconnects and starts the interrupted file over.
+- **Saving**: one by one, automatically below a size of your choice, or everything as a ZIP archive.
+- **Previews** of received files: images (including HEIC and PSD), audio, video, PDF, Word documents,
+  spreadsheets, Markdown, and code with syntax highlighting. PowerPoint files can be previewed too, but
+  only after you agree to upload them. See [Privacy](#privacy).
+- **Chat** between the two people on a flight.
+- **Screen sharing** with four quality levels, and sound where the browser supports it.
+- **People nearby**: devices on the same network see each other and can be invited without a code.
+- **Safe Mode**, which writes large incoming files to disk instead of keeping them in memory.
+- 21 colour themes in light and dark, and 9 languages.
+- A **desktop app** for Windows, macOS and Linux, and a status page at `/status`.
 
-|                                                           Main Interface (Light)                                                           |                                                     Settings Modal                                                      |
-| :----------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------: |
-| <img src="https://raw.githubusercontent.com/medy17/dropsilk/refs/heads/main/readme-assets/light-mode-home.png" alt="DropSilk Home Light"/> | <img src="https://raw.githubusercontent.com/medy17/dropsilk/refs/heads/main/readme-assets/settings.png" alt="License"/> |
+### Screenshots
 
-|                                                        Dashboard (Dark)                                                         |                                                          File Preview                                                          |
-| :-----------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: |
-| <img src="https://raw.githubusercontent.com/medy17/dropsilk/refs/heads/main/readme-assets/dashboard-dark.png" alt="Dashboard"/> | <img src="https://raw.githubusercontent.com/medy17/dropsilk/refs/heads/main/readme-assets/sample-preview.jpeg" alt="Preview"/> |
+|                      Home (Light)                      |                       Settings (Dark)                        |
+| :----------------------------------------------------: | :----------------------------------------------------------: |
+| <img src="readme-assets/home-light.png" alt="Home page" /> | <img src="readme-assets/settings-dark.png" alt="Settings" /> |
 
-## Technical Deep Dive
+|                         Dashboard (Dark)                         |                       File Preview (Dark)                        |
+| :--------------------------------------------------------------: | :--------------------------------------------------------------: |
+| <img src="readme-assets/dashboard-dark.png" alt="Dashboard" /> | <img src="readme-assets/preview-dark.png" alt="File preview" /> |
 
-### Tech Stack
+## Privacy
 
-| Category             | Technology                                                                                                                              |
-| :------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| **Frontend**         | `HTML5`, `CSS3` (Custom Properties, Flexbox, Grid), `JavaScript` (ES Modules)                                                           |
-| **Build Tool**       | `Vite`                                                                                                                                  |
-| **Core Protocol**    | `WebRTC` (for DataChannels and MediaStreams)                                                                                            |
-| **Signaling Server** | `Node.js`, `WebSocket` (deployed on Render)                                                                                             |
-| **Key Libraries**    | `i18next`, `JSZip`, `SortableJS`, `QrScanner`, `pdf.js`, `mammoth.js`, `SheetJS (xlsx)`, `highlight.js`, `WaveSurfer.js`, `UploadThing` |
-| **Hosting**          | `Vercel` (Frontend), `Render` (Backend)                                                                                                 |
+Files, messages and screens travel between the two browsers, encrypted by WebRTC (DTLS and SRTP). If
+no direct route exists and a TURN relay is configured, the relay passes on the encrypted traffic.
 
-### Architectural Decisions
+The backend stores what it takes to connect two people: a random name, a keyed hash of the network
+address, the flight, and connection details that are deleted once they are delivered. Sessions end when
+the tab closes, and flights that nobody keeps open expire after 30 minutes.
 
-DropSilk is built on a few key architectural principles to ensure performance, privacy, and a smooth user experience.
+PowerPoint previews are the exception. Microsoft's viewer can only open files from the internet, so the
+file is uploaded to Convex file storage and deleted after about a day. The app asks before it does that.
 
-1.  **WebRTC for Peer-to-Peer Communication:** Instead of a traditional client-server upload/download model, DropSilk uses WebRTC. This creates a direct, encrypted connection between the two users' browsers. This means files never touch our server, dramatically enhancing privacy and speed, especially on a local network.
-2.  **Decoupled Signaling:** A lightweight WebSocket server acts as a "rendezvous" point. Its only job is to help two peers find each other and exchange the metadata needed to establish the direct WebRTC connection. Once the connection is made, the signaling server is no longer involved in the transfer itself.
-3.  **Non-Blocking File Processing with Web Workers:** Reading large files on the main browser thread can freeze the UI. DropSilk delegates all file reading and chunking to a dedicated Web Worker. The main thread simply sends the file object to the worker and receives ready-to-send chunks, ensuring the interface remains fluid and responsive at all times. This logic is cleanly separated into dedicated modules like `fileSender.js` and `queueManager.js` for improved maintainability.
-4.  **OPFS for Stability (Safe Mode):** Browsers have memory limits. Attempting to buffer a multi-gigabyte file in RAM can cause the tab to crash. The "Safe Mode" feature leverages the **Origin Private File System (OPFS)** to stream incoming file chunks directly to disk instead of memory, making the application robust enough to handle massive files. This is managed by a dedicated `opfsHandler.js` module, which keeps the main receiving logic simple and focused on orchestration.
-5.  **Performance-First UI Rendering:** The application is engineered to feel fast, not just transfer files fast. Hidden UI elements with infinite animations (like loading spinners) are paused to prevent background CPU usage. All browser resources are hence dedicated to the user's current interaction for a smooth, lag-free experience.
+Analytics scripts load only after you agree to them, and never in the desktop app.
 
-### Project Structure
+## Tech stack
 
-This project uses a modular structure for extensibility and maintainability.
-The following is a list of most of the important files and folders.
-(I wish I could have made this prettier, but CSS support is limited in GFM. Thanks, GitHub.)
+| Part           | Technology                                                                                       |
+| :------------- | :----------------------------------------------------------------------------------------------- |
+| **Web app**    | TanStack Start, React 19, Vite, Tailwind CSS 4, Radix UI, zustand                                |
+| **Backend**    | Convex, for flights, signalling, discovery and scheduled cleanup                                 |
+| **Peer to peer** | WebRTC data channels and media streams, with optional TURN from Cloudflare                     |
+| **Desktop**    | Electron                                                                                         |
+| **Previews**   | pdf.js, mammoth, SheetJS, highlight.js, marked, wavesurfer.js, ag-psd, heic2any                  |
+| **Tooling**    | Bun workspaces, TypeScript, Biome, Vitest, Playwright                                            |
+| **Hosting**    | Vercel for the web app, Convex for the backend, GitHub Releases for the desktop app              |
 
-<details open>
-  <summary><strong>dropsilk</strong></summary>
-  <ul>
-    <li>
-      <details open>
-        <summary>frontend/</summary>
-        <ul>
-          <li>index.html</li>
-          <li>package.json</li>
-          <li>vercel.json</li>
-          <li>
-            <details>
-              <summary>scripts/</summary>
-              <ul>
-                <li>update-locales.js</li>
-                <li>generate-version.js</li>
-              </ul>
-            </details>
-          </li>
-          <li>
-            <details>
-              <summary>SVGs/</summary>
-              <ul>
-                <li>archive.svg</li>
-                <li>audio.svg</li>
-                <li>code.svg</li>
-                <li>document.svg</li>
-                <li>generic.svg</li>
-                <li>image.svg</li>
-                <li>video.svg</li>
-              </ul>
-            </details>
-          </li>
-          <li>
-            <details>
-              <summary>electron/</summary>
-              <ul>
-                <li>main.js</li>
-                <li>preload.js</li>
-              </ul>
-            </details>
-          </li>
-          <li>
-            <details>
-              <summary>public/</summary>
-              <ul>
-                <li>404.html</li>
-                <li>logo.webp</li>
-                <li>robots.txt</li>
-                <li>sender.worker.js</li>
-                <li>site.webmanifest</li>
-                <li>sitemap.xml</li>
-                <li>social-share-image.jpg</li>
-                <li>social-share-image-square.jpg</li>
-                <li>SSIV2.png</li>
-                <li>video.js</li>
-                <li>favicons/</li>
-                <li>
-                  <details>
-                    <summary>sounds/</summary>
-                    <ul>
-                      <li>connect.mp3</li>
-                      <li>disconnect.mp3</li>
-                      <li>error.mp3</li>
-                      <li>invite.mp3</li>
-                      <li>queue_start.mp3</li>
-                      <li>receive_complete.mp3</li>
-                      <li>send_complete.mp3</li>
-                    </ul>
-                  </details>
-                </li>
-              </ul>
-            </details>
-          </li>
-          <li>
-            <details>
-              <summary>src/</summary>
-              <ul>
-                <li>
-                  <details>
-                    <summary>js/</summary>
-                    <ul>
-                      <li>
-                        <details>
-                          <summary>features/</summary>
-                          <ul>
-                            <li>chat/</li>
-                            <li>contact/</li>
-                            <li>invite/</li>
-                            <li>settings/</li>
-                            <li>theme/</li>
-                            <li>zip/</li>
-                          </ul>
-                        </details>
-                      </li>
-                      <li>
-                        <details>
-                          <summary>network/</summary>
-                          <ul>
-                            <li>webrtc.js</li>
-                            <li>websocket.js</li>
-                          </ul>
-                        </details>
-                      </li>
-                      <li>
-                        <details>
-                          <summary>preview/</summary>
-                          <ul>
-                            <li>handlers/</li>
-                            <li>previewConfig.js</li>
-                            <li>previewManager.js</li>
-                          </ul>
-                        </details>
-                      </li>
-                      <li>
-                        <details>
-                          <summary>transfer/</summary>
-                          <ul>
-                            <li>etrCalculator.js</li>
-                            <li>fileHandler.js</li>
-                            <li>fileReceiver.js</li>
-                            <li>fileSender.js</li>
-                            <li>opfsHandler.js</li>
-                            <li>queueManager.js</li>
-                            <li>transferUI.js</li>
-                            <li>zipHandler.js</li>
-                          </ul>
-                        </details>
-                      </li>
-                      <li>
-                        <details>
-                          <summary>ui/</summary>
-                          <ul>
-                            <li>dom.js</li>
-                            <li>drawer.js</li>
-                            <li>effects.js</li>
-                            <li>events.js</li>
-                            <li>modals.js</li>
-                            <li>onboarding.js</li>
-                            <li>streaming.js</li>
-                            <li>view.js</li>
-                          </ul>
-                        </details>
-                      </li>
-                      <li>
-                        <details>
-                          <summary>utils/</summary>
-                          <ul>
-                            <li>audioManager.js</li>
-                            <li>helpers.js</li>
-                            <li>security.js</li>
-                            <li>toast.js</li>
-                            <li>uploadHelper.js</li>
-                          </ul>
-                        </details>
-                      </li>
-                      <li>app.js</li>
-                      <li>config.js</li>
-                      <li>i18n.js</li>
-                      <li>state.js</li>
-                      <li>version.gen.js</li>
-                    </ul>
-                  </details>
-                </li>
-                <li>
-                  <details>
-                    <summary>styles/</summary>
-                    <ul>
-                      <li>index.css</li>
-                      <li>responsive.css</li>
-                      <li>utilities.css</li>
-                      <li>
-                        <details>
-                          <summary>base/</summary>
-                          <ul>
-                            <li>animations.css</li>
-                            <li>globals.css</li>
-                            <li>theme.css</li>
-                            <li>variables.css</li>
-                          </ul>
-                        </details>
-                      </li>
-                      <li>
-                        <details>
-                          <summary>components/</summary>
-                          <ul>
-                            <li>audio.css</li>
-                            <li>boarding.css</li>
-                            <li>buttons.css</li>
-                            <li>chat.css</li>
-                            <li>connections.css</li>
-                            <li>dashboard.css</li>
-                            <li>docx.css</li>
-                            <li>drawer.css</li>
-                            <li>dropzone.css</li>
-                            <li>footer.css</li>
-                            <li>forms.css</li>
-                            <li>header.css</li>
-                            <li>metrics.css</li>
-                            <li>modals.css</li>
-                            <li>not-found.css</li>
-                            <li>onboarding.css</li>
-                            <li>pdf.css</li>
-                            <li>pptx.css</li>
-                            <li>preview.css</li>
-                            <li>privacy-toast.css</li>
-                            <li>qr-scanner.css</li>
-                            <li>queues.css</li>
-                            <li>settings.css</li>
-                            <li>share.css</li>
-                            <li>stream.css</li>
-                            <li>ticket.css</li>
-                            <li>toast.css</li>
-                            <li>video-player.css</li>
-                            <li>xlsx.css</li>
-                            <li>zip.css</li>
-                          </ul>
-                        </details>
-                      </li>
-                      <li>
-                        <details>
-                          <summary>layout/</summary>
-                          <ul>
-                            <li>aurora.css</li>
-                            <li>layout.css</li>
-                          </ul>
-                        </details>
-                      </li>
-                    </ul>
-                  </details>
-                </li>
-                <li>
-                  <details>
-                    <summary>locales/</summary>
-                    <ul>
-                      <li>en.json</li>
-                      <li>es.json</li>
-                      <li>fr.json</li>
-                      <li>it.json</li>
-                      <li>ja.json</li>
-                      <li>ms.json</li>
-                      <li>pt.json</li>
-                      <li>sw.json</li>
-                      <li>zh.json</li>
-                    </ul>
-                  </details>
-                </li>
-              </ul>
-            </details>
-          </li>
-        </ul>
-      </details>
-    </li>
-    <li>readme-assets</li>
-    <li>ARCHITECTURE.md</li>
-    <li>LICENSE.md</li>
-    <li>README.md</li>
-  </ul>
-</details>
+## Repository
 
-## Getting Started
+| Path           | What it is                                                                         |
+| :------------- | :--------------------------------------------------------------------------------- |
+| `apps/web`     | The app: TanStack Start, React 19, Tailwind CSS 4                                  |
+| `apps/desktop` | An Electron shell that serves the built web app from its own files                 |
+| `backend`      | Convex functions for flights, signalling, discovery, TURN credentials and previews |
+| `tests`        | All tests, in the same layout: `apps/web`, `apps/desktop` and `backend`            |
 
-To run DropSilk locally, you'll need both this frontend repository and the corresponding [signaling server backend](https://github.com/medy17/DropSilk_Backend).
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how the parts work together, where new code goes and how to
+make common changes. [AGENTS.md](AGENTS.md) has the conventions for code and interface.
 
-### Prerequisites
+## Setup
 
--   Node.js (^22)
--   npm / pnpm / yarn
+You need [Bun](https://bun.sh) 1.4.5 or newer, [Node.js](https://nodejs.org) 24 or a recent 22, and a
+[Convex](https://convex.dev) account.
 
-### Installation & Setup
+1. Install the dependencies.
 
-1.  **Clone the Frontend (this repository):**
-    ```bash
-    git clone https://github.com/medy17/dropsilk.git
-    cd dropsilk
+    ```sh
+    bun install
     ```
 
-2.  **Install dependencies:**
-    ```bash
-    pnpm install
+2. Create a Convex deployment for development. The first run asks you to log in and to pick a project.
+   It writes the deployment's URLs to `backend/.env.local`. Stop it once it is ready.
+
+    ```sh
+    cd backend
+    bunx convex dev
     ```
 
-3.  **Set up environment variables:**
-    Create a `.env.local` file in the project root and configure the backend URL and your reCAPTCHA site key.
+3. Copy `apps/web/.env.example` to `apps/web/.env.local`. Set `VITE_CONVEX_URL` to the value of
+   `CONVEX_URL`, and `VITE_CONVEX_SITE_URL` to the value of `CONVEX_SITE_URL`.
+
+4. Start the web app and the backend from the root of the repository, then open
+   <http://localhost:3000>. To try a flight on your own, open a second window.
+
+    ```sh
+    bun run dev
     ```
-    # .env.local
-    VITE_API_BASE_URL=http://localhost:8080
-    VITE_RECAPTCHA_SITE_KEY=<your_recaptcha_site_key>
-    ```
-    - `VITE_API_BASE_URL` points the frontend to your backend (used for previews, TURN credentials, and the email reveal endpoint).
-    - `VITE_RECAPTCHA_SITE_KEY` is the public site key used in the Contact modal to verify human users before revealing the email address.
 
-4.  **Clone and run the Backend Signaling Server:**
-    *(Follow the instructions in the backend repository's README)*. By default, it runs on `localhost:8080`. The frontend is already configured to connect to this address in development mode.
+## Environment variables
 
-### Running the Application
+### Web app
 
-Once the backend is running, start the frontend development server:
+These go in `apps/web/.env.local`, or in the settings of your host. They are built into the pages, so
+they are public, and a change needs a new build.
 
+| Variable                  | What it does                                                      | Without it                                          |
+| :------------------------ | :---------------------------------------------------------------- | :-------------------------------------------------- |
+| `VITE_CONVEX_URL`         | The deployment that the app connects to, ending in `.convex.cloud` | The app builds, but can't create or join flights    |
+| `VITE_CONVEX_SITE_URL`    | The same deployment's HTTP address, ending in `.convex.site`      | The status page can't reach the backend, and it takes up to two and a half minutes to notice a closed tab |
+| `VITE_RECAPTCHA_SITE_KEY` | The reCAPTCHA v2 key for the contact dialog                       | The contact dialog can't reveal the email address   |
 
+### Backend
 
-```bash
-pnpm approve-builds
+These live in the Convex deployment. Set them in the dashboard, or with
+`bunx convex env set NAME value` in `backend`. Add `--prod` for the production deployment. All
+of them are optional.
 
-pnpm dev
+| Variable                   | What it does                                                            | Without it                                            |
+| :------------------------- | :---------------------------------------------------------------------- | :---------------------------------------------------- |
+| `NETWORK_HASH_SECRET`      | Any long random string. Salts the hash that groups devices by network   | Nobody shows up under "Users on Your Network", and every connection counts as remote |
+| `CLOUDFLARE_TURN_TOKEN_ID` | The ID of a Cloudflare Realtime TURN key                                | Peers use a public STUN server, and can't connect if both are behind strict firewalls |
+| `CLOUDFLARE_API_TOKEN`     | The API token of that TURN key                                          | Same as above, since both are needed                  |
+| `RECAPTCHA_SECRET_KEY`     | The secret that belongs to `VITE_RECAPTCHA_SITE_KEY`                    | The contact dialog can't reveal the email address     |
+| `CONTACT_EMAIL`            | The address that the contact dialog reveals                             | Same as above, since both are needed                  |
+
+## Scripts
+
+Run these from the root of the repository.
+
+| Script                                 | What it does                                                         |
+| :------------------------------------- | :------------------------------------------------------------------- |
+| `bun run dev`                          | Starts the web app and the backend                                   |
+| `bun run dev:web`, `bun run dev:backend` | Starts one of them                                                 |
+| `bun run dev:desktop`                  | Opens the desktop app on the development server, starting it if needed |
+| `bun run build`                        | Builds the web app                                                   |
+| `bun run build:desktop`                | Builds the web app and an installer for this operating system        |
+| `bun run test`                         | Runs the unit tests                                                  |
+| `bun run test:e2e`                     | Runs the end-to-end tests                                            |
+| `bun run typecheck`                    | Checks the types of every workspace                                  |
+| `bun run lint`, `bun run format`       | Checks formatting and code style, or fixes them                      |
+
+The end-to-end tests drive two headless browsers through real flights. They need `apps/web/.env.local`,
+because they use your Convex deployment, and they use the development server on port 3000 if it is
+running.
+
+```sh
+bun run --cwd tests playwright install chromium
+bun run test:e2e
 ```
 
-Open your browser and navigate to `http://localhost:5173` (or the address provided by Vite). You should now have a fully functional local version of DropSilk!
+Set `E2E_BASE_URL` to test a server that is already running somewhere else.
 
-### Contact email (reCAPTCHA)
+## Deployment
 
-When the user clicks “View Email” in the Contact modal, the app renders a reCAPTCHA challenge and, on success, exchanges the token with the backend to retrieve the email address.
+Vercel deploys the web app and the backend together. A push to `main` runs the tests, builds the app
+and then deploys the Convex functions, so the two always match. Other branches get a preview, which
+uses a backend that is already running.
 
-- Env vars:
-    - `VITE_RECAPTCHA_SITE_KEY` must be set at build time (Vite only injects `VITE_*` variables).
-    - `VITE_API_BASE_URL` must be a full URL (include `http://` or `https://`).
-- Client request:
-    - `POST ${VITE_API_BASE_URL}/request-email`
-    - Headers: `Content-Type: application/json`, `Accept: application/json`
-    - Body: `{"token":"<recaptcha_token_from_client>"}`
-    - No credentials/cookies.
-- Backend response contract:
-    - Success 200: `{"email":"you@domain.com"}`
-    - Failure 4xx/5xx: `{"error":"<string_reason>"}`
-        - Possible values currently: `reCAPTCHA token is required`, `recaptcha_failed`, `server_not_configured`, `internal_error`.
-- CORS: the backend should allow your dev/staging/production origins for `POST` with `Content-Type`.
+1. Import the repository in [Vercel](https://vercel.com) and set the root directory to `apps/web`.
+   [vercel.json](apps/web/vercel.json) sets the build command.
+2. Create a deploy key for production in `backend` with
+   `bunx convex deployment token create vercel --prod`. Add it to Vercel as `CONVEX_DEPLOY_KEY`, **for
+   Production only**.
+3. Add the [variables of the web app](#web-app). Use the URLs of the production deployment for Production
+   and those of a development deployment for Preview.
+4. Set the [variables of the backend](#backend) on the production deployment. They are separate from those
+   of the development deployment.
+
+To deploy only the backend, run `bun run deploy` in `backend`.
+
+The pages are prerendered. The server only answers unknown addresses and forwards the decoy WordPress
+paths.
+
+**Desktop app.** `bun run build:desktop` writes to `apps/desktop/release`: an NSIS installer on Windows,
+a DMG on macOS and an AppImage on Linux. None of them are signed with a certificate, so Windows and
+macOS warn about them.
+
+To release a version:
+
+1. Add `VITE_CONVEX_URL`, `VITE_CONVEX_SITE_URL` and, if you use it, `VITE_RECAPTCHA_SITE_KEY` to the
+   variables of the GitHub repository, with the values for production. This is only needed once.
+2. Set the new version in `apps/web/package.json` and `apps/desktop/package.json`.
+3. Push a tag with the same version, such as `v4.0.1`. The release workflow builds all three installers
+   and uploads them to a draft release on GitHub, which you then publish.
 
 ## License
 
-This project is licensed under the **GPLv3**. See the `LICENSE` file for more information.
-
-## Contact & Acknowledgements
-
-Thanks to Jihah in particular for her contribution in adding coherent ms-MY support.
-
-Ahmed - [GitHub](https://github.com/medy17)
+[GPLv3](LICENSE.md). Thanks to Jihah for the Malay translation.
