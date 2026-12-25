@@ -1,0 +1,35 @@
+{
+    "name": "dropsilk",
+    "version": "4.0.0",
+    "private": true,
+    "type": "module",
+    "description": "Peer-to-peer file transfer, screen sharing and chat over WebRTC",
+    "author": "Ahmed medy17 (https://github.com/medy17)",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/medy17/dropsilk.git"
+    },
+    "workspaces": [
+        "apps/*",
+        "backend",
+        "tests"
+    ],
+    "packageManager": "bun@1.4.5",
+    "scripts": {
+        "dev": "bun run --parallel --filter \"@dropsilk/{web,backend}\" dev",
+        "dev:web": "bun run --filter @dropsilk/web dev",
+        "dev:backend": "bun run --filter @dropsilk/backend dev",
+        "dev:desktop": "bun run --filter @dropsilk/desktop dev",
+        "build": "bun run --filter @dropsilk/web build",
+        "build:desktop": "bun run --filter @dropsilk/desktop build",
+        "test": "bun run --filter @dropsilk/tests test",
+        "test:e2e": "bun run --filter @dropsilk/tests test:e2e",
+        "typecheck": "bun run --filter \"*\" typecheck",
+        "lint": "biome check .",
+        "format": "biome check --write ."
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.5.15",
+        "typescript": "^7.1.2"
+    }
+}

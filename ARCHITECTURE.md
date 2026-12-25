@@ -1,601 +1,420 @@
-<div align="center">
-  <img src="https://raw.githubusercontent.com/medy17/dropsilk/refs/heads/main/frontend/public/logo.webp" alt="DropSilk Logo" width="120" />
-  <h1>DropSilk</h1>
-  <p>
-    <b>Unlimited. Secure. Swift.</b>
-    <br />
-    <i>Instantly share files and screen, device-to-device. No cloud. No limits.</i>
-  </p>
+# Architecture
 
-  <p>
-    <a href="https://dropsilk.xyz"><strong>Production Deployment »</strong></a> <br />
-    <a href="https://dropsilk.vercel.app"><strong>Mirror »</strong></a> <br />
-    <a href="https://github.com/medy17/DropSilk_Backend"><strong>Backend Code »</strong></a>
-  </p>
-</div>
+This is the guide for people who change DropSilk's code: how the parts work together, where things live,
+which conventions to follow, and how to make the most common additions.
 
-This document explains how the frontend is structured. It is intended for
-contributors who need to understand where code lives, how runtime responsibilities
-are split, and what conventions to follow when extending the app.
+To find out what DropSilk does, or to run and deploy it, read the [README](README.md) instead.
 
-If you are looking for setup and local run instructions, see the README. This
-document focuses on the internal architecture of the frontend project itself.
+1. [Overview](#overview)
+2. [Where things live](#where-things-live)
+3. [Conventions](#conventions)
+4. [Backend](#backend)
+5. [A flight, step by step](#a-flight-step-by-step)
+6. [Connections](#connections)
+7. [File transfer](#file-transfer)
+8. [Chat](#chat)
+9. [Screen sharing](#screen-sharing)
+10. [Previews](#previews)
+11. [Web app](#web-app)
+12. [Styling, themes and motion](#styling-themes-and-motion)
+13. [Languages](#languages)
+14. [Desktop app](#desktop-app)
+15. [Privacy and security](#privacy-and-security)
+16. [Performance](#performance)
+17. [Accessibility](#accessibility)
+18. [Tests](#tests)
+19. [Common changes](#common-changes)
+20. [Known limitations](#known-limitations)
 
-## Table of contents
+## Overview
 
-1. High-level overview
-2. Runtime flow
-3. Directory layout and generated files
-4. Module boundaries and conventions
-5. State management
-6. Networking and room lifecycle
-7. File transfers
-8. Preview subsystem
-9. Screen sharing
-10. UI architecture
-11. Styling and theming
-12. Internationalisation
-13. Privacy, consent, and third-party scripts
-14. Build system and environments
-15. Testing and manual QA
-16. Performance guidelines
-17. Accessibility notes
-18. Security notes
-19. Common workflows
-20. Known limitations and cross-browser notes
+DropSilk connects two browsers and then stays out of their way. The backend knows who is on a flight
+and passes on the messages that WebRTC needs to connect. Files, chat messages and screens only ever
+travel between the two devices.
 
-## 1) High-level overview
-
-DropSilk's frontend is a single-page app built with Vite and plain ES modules.
-There is no client-side framework. The codebase is organized around a few clear
-responsibilities:
-
-- UI: DOM queries, event binding, view updates, onboarding, modals, drawer.
-- Room/session flow: REST-backed room creation/join/status, then WebSocket attachment.
-- Networking: WebSocket signaling plus WebRTC data-channel setup.
-- Transfers: queueing, chunking, worker-based reads, receive orchestration, OPFS.
-- Screen sharing: separate signaling/session handling from file-transfer WebRTC.
-- Preview: lazy-loaded handlers for file-type-specific viewers.
-- State: a small in-memory store with imperative actions.
-- i18n: i18next with generated locale metadata.
-- Styling: CSS split into base, layout, components, utilities, responsive, themes.
-- Desktop shell: Electron provides native file/folder pickers through preload IPC.
-
-Broadly, the frontend talks to the
-backend's room API first, polls room state, and only attaches the WebSocket
-signaling channel once one of the users selects a file, starts a chat, or shares their screen.
-
-**The main idea is that WebSockets are disposable and the source-of-truth lives in PostgreSQL.**
-
-## 2) Runtime flow
-
-Boot sequence, simplified:
-
-1. An inline script in `index.html` applies animation/performance classes before
-   first paint to avoid flashes.
-2. `src/js/app.js` runs on `DOMContentLoaded`.
-3. `initEffects()` applies persisted animation quality.
-4. i18n is initialized and static `[data-i18n]` nodes are translated.
-5. Global UI is initialized: modals, theme, drawer, onboarding scaffolding.
-6. Event listeners are bound.
-7. User state is initialized from local storage and generated defaults.
-8. Privacy consent and deferred third-party scripts are wired up.
-9. If `?code=XXXXXX` exists, the app shows the boarding overlay and attempts
-   `joinRoomFlow()`.
-10. Otherwise the regular home/onboarding path is shown.
-
-Room and connection flow:
-
-1. `createRoomFlow()` or `joinRoomFlow()` calls the REST room API.
-2. The returned room summary is applied to store + UI.
-3. `roomSession.js` starts polling room status.
-4. Once the summary says the room should connect, `websocket.connect()` attaches
-   the signaling socket to the room with a participant ID.
-5. WebSocket relays signaling messages and peer presence.
-6. `webrtc.js` establishes the file-transfer data channel.
-7. File transfers, chat, and optional screen sharing become available.
-
-Screen sharing is separate from the file-transfer peer connection. It has its
-own session module and its own signaling attachment flow.
-
-## 3) Directory layout and generated files
-
-Everything relevant to the client app lives under `frontend/`.
-
-```
-frontend/
-├─ electron/
-│  ├─ main.js
-│  └─ preload.js
-├─ public/
-│  ├─ sender.worker.js
-│  ├─ video.js
-│  ├─ sounds/
-│  └─ favicons/
-├─ scripts/
-│  ├─ generate-locales.js
-│  ├─ generate-version.js
-│  ├─ update-locales.js
-│  ├─ update-themes.js
-│  └─ theme-config.js
-├─ src/
-│  ├─ js/
-│  │  ├─ app.js
-│  │  ├─ config.js
-│  │  ├─ i18n.js
-│  │  ├─ locales.gen.js        # generated
-│  │  ├─ state.js
-│  │  ├─ themeConfig.gen.js    # generated
-│  │  ├─ version.gen.js        # generated
-│  │  ├─ features/
-│  │  │  ├─ chat/
-│  │  │  ├─ contact/
-│  │  │  ├─ invite/
-│  │  │  ├─ settings/
-│  │  │  ├─ theme/
-│  │  │  └─ zip/
-│  │  ├─ network/
-│  │  │  ├─ roomApi.js
-│  │  │  ├─ roomSession.js
-│  │  │  ├─ screenShareSession.js
-│  │  │  ├─ webrtc.js
-│  │  │  └─ websocket.js
-│  │  ├─ preview/
-│  │  │  ├─ handlers/
-│  │  │  ├─ previewConfig.js
-│  │  │  └─ previewManager.js
-│  │  ├─ transfer/
-│  │  │  ├─ etrCalculator.js
-│  │  │  ├─ fileHandler.js
-│  │  │  ├─ fileReceiver.js
-│  │  │  ├─ fileSender.js
-│  │  │  ├─ opfsHandler.js
-│  │  │  ├─ queueManager.js
-│  │  │  ├─ transferUI.js
-│  │  │  └─ zipHandler.js
-│  │  ├─ ui/
-│  │  │  ├─ dom.js
-│  │  │  ├─ drawer.js
-│  │  │  ├─ effects.js
-│  │  │  ├─ events.js
-│  │  │  ├─ modals.js
-│  │  │  ├─ onboarding.js
-│  │  │  ├─ streaming.js
-│  │  │  └─ view.js
-│  │  └─ utils/
-│  │     ├─ audioManager.js
-│  │     ├─ helpers.js
-│  │     ├─ security.js
-│  │     ├─ toast.js
-│  │     └─ uploadHelper.js
-│  ├─ locales/
-│  └─ styles/
-├─ tests/
-├─ index.html
-├─ 404.html
-├─ vite.config.mjs
-└─ vitest.config.js
+```mermaid
+flowchart LR
+    subgraph Host
+        A[Web app]
+    end
+    subgraph Guest
+        B[Web app]
+    end
+    C[(Convex)]
+    A <-->|rooms and signals| C
+    B <-->|rooms and signals| C
+    A <==>|files, chat, screen| B
 ```
 
-Notes:
+Three decisions shape everything else:
+
+- **The room is the source of truth.** Neither side tells the other to connect. Both read the same
+  document in Convex and work out for themselves what should be running.
+- **Connections are disposable.** One that fails is replaced, never repaired.
+- **Engines don't know about the interface.** WebRTC and Convex live in plain TypeScript, which writes to
+  small stores that the components read.
+
+## Where things live
+
+```
+apps/
+├─ web/                    The app
+│  ├─ public/              Icons, sounds and share images
+│  └─ src/
+│     ├─ routes/           The pages: / and /status
+│     ├─ features/         One folder per feature
+│     │  ├─ flight/        The session, the home page and the dashboard
+│     │  ├─ link/          WebRTC connections that keep themselves alive
+│     │  ├─ transfer/      Queues, sender, receiver, protocol
+│     │  ├─ chat/
+│     │  ├─ screen-share/
+│     │  ├─ preview/       The preview dialog, with a previewer per kind of file
+│     │  ├─ video-player/
+│     │  ├─ zip/           Downloading everything as an archive
+│     │  ├─ dialogs/       Which dialog is open, and how it comes and goes
+│     │  ├─ info/          About, contact, donate, terms, privacy, security, FAQ
+│     │  ├─ settings/      Preferences and the dialog that changes them
+│     │  ├─ theme/         Palettes, and applying them to the page
+│     │  ├─ aurora/        The animated background
+│     │  ├─ onboarding/    Tips for first-time visitors
+│     │  ├─ consent/       The privacy notice, and analytics
+│     │  └─ status/        The status page
+│     ├─ components/       ui/ has the primitives, layout/ the header, footer and menu
+│     ├─ hooks/, lib/      Helpers without a feature of their own, and the Convex client
+│     ├─ i18n/             Translations
+│     └─ styles/           Theme tokens and the 21 palettes
+└─ desktop/                The Electron shell
+backend/
+└─ convex/                 Convex functions, the schema and scheduled jobs
+   ├─ lib/                 What the functions share: sessions, rooms, rate limits, logging
+   └─ protocol.ts          Constants and types that the web app uses too
+tests/                     Every test, in the same layout as the code
+├─ apps/
+│  ├─ web/                 Mirrors apps/web/src
+│  │  └─ e2e/              Whole flights with Playwright
+│  └─ desktop/
+└─ backend/
+```
+
+`routeTree.gen.ts` and `convex/_generated` are generated. Don't edit them.
+
+Where new code goes:
+
+| What you are adding                          | Where                                       |
+| :------------------------------------------- | :------------------------------------------ |
+| Something people can see or do               | `features/<feature>`, new or existing       |
+| Anything about joining, leaving or presence  | `features/flight` and `convex/rooms.ts`     |
+| How two browsers connect                     | `features/link`                             |
+| How files are read, sent, stored or queued   | `features/transfer`                         |
+| A way to show a kind of file                 | `features/preview/previewers`               |
+| A button, input or other primitive           | `components/ui`                             |
+| A small helper that several features need     | `lib`                                       |
+| A constant or type that both sides rely on   | `backend/convex/protocol.ts`                |
+| A test                                       | `tests`, at the same path as the code       |
+| Something only the desktop app can do        | `apps/desktop/src`, typed in `lib/desktop.ts` |
+
+## Conventions
+
+[AGENTS.md](AGENTS.md) has the short list of rules for code and interface. These are the ones that hold
+the structure together:
+
+- Engines, such as `flight.ts`, `peer-link.ts` and `sender.ts`, never import React. Components never
+  touch WebRTC or Convex.
+- Components read stores through narrow selectors, and change things by calling the actions that engines
+  export.
+- Put something in a store only if several places need it, and derive the rest.
+- Load heavy libraries with `import()` where they are used.
+- The first render has to match the prerendered HTML, so it can't depend on `localStorage`, `navigator`
+  or anything random.
+- Interface primitives come from shadcn. Don't write them by hand.
+
+## Backend
+
+`backend/convex` holds a handful of tables:
+
+| Table         | Contents                                                                                   |
+| :------------ | :----------------------------------------------------------------------------------------- |
+| `sessions`    | One open tab: its secret token, public id, random name and network key                     |
+| `heartbeats`  | When each session was last seen. Separate, so that these writes don't re-run every query   |
+| `rooms`       | One flight: its code, the host, the guest, and what each of them wants to do               |
+| `signals`     | WebRTC messages waiting for their recipient                                                |
+| `invitations` | Invitations to people nearby                                                               |
+| `counters`    | One document with the numbers on the status page                                           |
+
+`protocol.ts` has the constants and types that the web app shares with the backend.
+
+**Sessions.** There are no accounts. Each tab makes up a random 256-bit token, keeps it in memory, and
+sends it with every call. Other people only ever see the public id and the name. A tab reports in every
+20 seconds, and says goodbye with `sendBeacon` when it closes. Cron jobs end sessions that have been
+silent for 90 seconds and delete expired rooms and old previews.
 
-- `public/sender.worker.js` is the transfer worker. It is not stored under
-  `src/js/workers/`.
-- `src/js/locales.gen.js`, `src/js/themeConfig.gen.js`, and
-  `src/js/version.gen.js` are generated artifacts. Do not hand-edit them.
-- Theme CSS files live under `src/styles/themes/` and are imported into
-  `src/styles/index.css` by `scripts/update-themes.js`.
+**Networks.** `lib/network.ts` groups addresses by network (one public IPv4 address, or one IPv6 /64)
+and stores only a keyed hash of the group. Two sessions with the same hash can find each other, and
+their connection counts as local.
 
-Where should new code go?
+**Limits.** `lib/rateLimits.ts` has the rate limits, per network or per session. Errors that the
+interface has to explain are `ConvexError`s with a code from `protocol.ts`.
 
-- New domain feature: `src/js/features/<feature>/`.
-- Room or signaling concerns: `src/js/network/`.
-- File-transfer logic: `src/js/transfer/`.
-- Preview handler: `src/js/preview/handlers/`.
-- DOM-heavy orchestration: `src/js/ui/`.
-- Small shared helpers: `src/js/utils/`.
-- CSS additions: the relevant file under `src/styles/`.
+**HTTP.** `http.ts` serves `/api/status` and `/stats`, health checks, and `/leave` for closing tabs.
 
-## 4) Module boundaries and conventions
+## A flight, step by step
 
-- ES modules everywhere; avoid globals.
-- `app.js` is the entry and top-level orchestrator.
-- `state.js` is the only shared mutable store. Mutate through `store.actions`.
-- `ui/dom.js` centralizes element lookups. Prefer importing it over scattering
-  raw selectors across unrelated modules.
-- `ui/events.js` binds listeners and routes user actions to feature/network code.
-- `ui/view.js` and `ui/streaming.js` own DOM updates for their surfaces.
-- `features/*` own domain-specific UI and persistence logic.
-- `network/*` owns room lifecycle, signaling, peer setup, and screen-share sessions.
-- `transfer/*` owns queueing, sender/receiver behavior, OPFS, and transfer UI.
-- `preview/*` owns file-type dispatch and lazy preview rendering.
+`features/flight/flight.ts` owns the session in the web app. It subscribes to the room, the signals,
+the people nearby and the invitations, and copies what it learns into the `useFlight` store.
 
-Conventions:
-
-- Keep DOM mutation close to UI modules.
-- Keep backend protocol handling in `network/*`.
-- Keep side effects explicit; do not hide network calls inside generic helpers.
-- Prefer small functions and named exports unless a module has one obvious default.
-- Lazy-load heavy dependencies and preview handlers.
+1. The host calls `rooms.create` and gets a code. The room waits for a guest.
+2. The guest calls `rooms.join`. Both subscriptions update, and both dashboards show the other person.
+   Nothing is connected yet.
+3. Someone does something that needs a connection. The app notes that in the room: `setReady` for files,
+   `setChatActive` for chat, `setScreenShare` for a screen.
+4. Both sides see the change. `syncLinks` compares what the room asks for with the links that exist, and
+   opens or closes one per channel.
+5. When someone leaves, the other person keeps the room and its code, and becomes the host. The room is
+   deleted once nobody is left.
 
-## 5) State management
+The room is the only source of truth. Neither side tells the other to connect. Both derive it from the
+same document, so a missed message can't leave them disagreeing.
 
-`src/js/state.js` contains a small in-memory store with imperative actions.
-There is no subscription system and no reactive layer.
+## Connections
 
-State groups:
+A `PeerLink` (`features/link/peer-link.ts`) is one WebRTC connection that keeps itself alive. Each of the
+three channels (`transfer`, `chat` and `screen-share`) has its own, so that restarting a screen share
+never disturbs a transfer.
 
-- Identity/session: `myId`, `myName`, `currentFlightCode`, `isFlightCreator`.
-- Room lifecycle: `roomParticipantId`, `roomRole`, `roomStatus`, `roomPeer`,
-  `signalingInitiated`.
-- Peer/network: `peerInfo`, `connectionType`, `lastNetworkUsers`.
-- Transfers: queue, current send, DOM file ID map, received files.
-- Metrics: totals, interval counters, metrics timer handle.
-- UI flags: onboarding, scroll state, invitation toast visibility.
+- Exactly one side makes offers, so two offers can't cross. That is the host, or the person who is
+  sharing their screen.
+- A link never repairs a connection. It replaces it: every attempt has a new `RTCPeerConnection` and a
+  new `connectionId`, and signals for an older id are ignored.
+- On a shared network, the first attempt uses no servers at all, which keeps the traffic local. Later
+  attempts use TURN credentials from `turn.credentials`, or a public STUN server if there are none.
+- A connection that drops gets five seconds to recover. After that, attempts repeat with a growing delay
+  until the link is closed.
 
-Guidelines:
-
-- Add state only when multiple modules truly need it.
-- Prefer deriving display values instead of storing duplicates.
-- Clear state on disconnect/reset through store actions, not ad hoc mutation.
+A feature plugs into this with a `ChannelDriver`: `role` says whether a room calls for a connection and
+which side offers, `setup` adds channels or tracks to each new connection, and `onClosed` cleans up.
 
-## 6) Networking and room lifecycle
+## File transfer
 
-The networking layer has four distinct pieces:
+`features/transfer` sends one file at a time over an ordered data channel. Control messages are JSON
+strings, and everything binary is a chunk of the file that was announced last. `protocol.ts` lists the
+messages:
 
-- `roomApi.js`: REST calls for room creation, joining, polling status, marking
-  readiness, and screen-share state.
-- `roomSession.js`: applies room summaries to store/UI and manages polling.
-- `websocket.js`: attaches signaling to a room and relays peer/signaling events.
-- `webrtc.js`: creates the file-transfer `RTCPeerConnection` and data channel.
+| Message    | From     | Meaning                                                     |
+| :--------- | :------- | :---------------------------------------------------------- |
+| `file`     | Sender   | The next file, with its id, name, size and type             |
+| `end`      | Sender   | All of its bytes are out                                    |
+| `cancel`   | Sender   | Forget this file                                            |
+| `progress` | Receiver | How many bytes it has stored since the channel opened       |
+| `received` | Receiver | The file is complete                                        |
+| `rejected` | Receiver | The file could not be stored                                |
 
-### Room-first model
+**Pacing.** The `Sender` reads 4 MB blocks, one ahead, and cuts them into chunks no larger than the
+connection allows. It pauses while more than 1 MB waits in the channel's buffer, and while it is more
+than 64 MB ahead of what the receiver has stored.
 
-Create/join flows go through `roomApi.js` first. The backend returns a room
-summary that includes the local participant, peer state, room status, and
-whether the signaling channel should attach yet.
+**Receiving.** The `Receiver` handles everything through one queue, because storing a chunk is
+asynchronous. Chunks go to a sink: memory by default, or the browser's private file system for files over
+256 MB when Safe Mode is on. A file only counts as complete if its size matches what was announced.
 
-`roomSession.js` then:
+**Lost connections.** Files that the receiver has not confirmed go back into the queue, and start over
+when the link is back. Files that had already arrived are not sent again.
 
-- updates the store with room metadata
-- enters flight mode in the UI
-- enables or disables the drop zone depending on peer presence
-- keeps polling until the room is ready
-- attaches the WebSocket signaling channel when `shouldConnect` is true
+**Sources.** A `FileSource` hides whether a file came from the browser or from the desktop app.
 
-### Signaling
+## Chat
 
-`websocket.js` does not own room creation/joining. It owns:
+Chat has a data channel of its own. Messages written before it opens are sent as soon as it does.
 
-- registering the client
-- attaching to a room with `roomCode` and `participantId`
-- receiving signaling messages
-- relaying SDP/ICE to `webrtc.js`
-- handling peer-left/error/socket-close cases
+## Screen sharing
 
-### WebRTC
+A share adds the captured tracks to its own connection, and the person sharing makes the offer. Only one
+person can share at a time, which `rooms.setScreenShare` enforces.
 
-`webrtc.js` creates the file-transfer peer connection and data channel:
+There are four quality levels, from 480p at 15 frames per second to 1080p at 60. Changing the level
+applies new constraints to the running capture, without reconnecting.
 
-- ICE servers are fetched from `${API_BASE_URL}/api/turn-credentials`
-- LAN connections skip external ICE
-- fallback is public STUN if TURN fetch fails
-- the data channel uses `HIGH_WATER_MARK` and `bufferedAmountLowThreshold`
-  based flow control
-- metrics are updated on an interval once the channel opens
+Phones and tablets can watch a share but not start one. Whether sound can be shared depends on the
+browser, and `screenAudioSupport` decides what the interface says about it. See
+[Known limitations](#known-limitations).
 
-The signaling socket and the file-transfer peer connection are separate from
-the screen-sharing session described below.
+## Previews
 
-## 7) File transfers
+`preview-types.ts` maps file extensions to a kind of preview, and `preview-dialog.tsx` maps each kind to a
+previewer that loads on demand. Video is the exception, because the player brings its own frame.
 
-File-transfer logic lives under `src/js/transfer/`.
+- **Preparing.** A previewer passes a function to `usePrepared` and gets its result, or null while it is
+  still working. The function receives a signal that aborts when the preview closes.
+- **Workers.** Files come from strangers and can take forever to parse. Code, Markdown, Word documents,
+  spreadsheets and PSDs are parsed in a worker (`worker-task.ts`), which can't freeze the page and is
+  stopped when the preview closes.
+- **Sanitising.** HTML made from a document only reaches the page through `DocumentContent`, which cleans
+  it with DOMPurify.
+- **Errors.** Throw a `PreviewError` with a translated message. The dialog's error boundary shows it, and
+  shows a general message for anything else.
+- **PowerPoint** needs Microsoft's online viewer, which can only open files from the internet. After
+  asking, the app uploads the file through `convex/previews.ts`, which accepts only PowerPoint files of
+  up to 64 MB, and deletes them after about a day.
 
-Key modules:
+## Web app
 
-- `fileHandler.js`: thin facade that re-exports sender/receiver/queue functions
-  and provides a combined reset helper.
-- `fileSender.js`: worker-driven file reads, chunk dispatch, throttling.
-- `fileReceiver.js`: incoming metadata/chunks/EOF handling, receive assembly,
-  screen-share wake messages.
-- `queueManager.js`: file/folder selection, queue state, drag-drop sorting,
-  ready-state signaling to the room session.
-- `transferUI.js`: transfer row/template HTML generation.
-- `opfsHandler.js`: Origin Private File System streaming for large receives.
-- `zipHandler.js`: "download all" archive support.
+`apps/web` is a TanStack Start app with two pages, `/` and `/status`. Both are prerendered at build time
+and hydrate in the browser. Beyond that, the Nitro server only answers unknown addresses and forwards the
+decoy WordPress paths.
 
-Transfer model:
+**State** is in small zustand stores, one per concern: `useFlight`, `useTransfer`, `useChat`,
+`useScreenShare`, `useDialogs`, `useOnboarding` and `usePreferences`.
 
-1. User selects files or folders.
-2. `queueManager.js` adds them to store state and updates UI.
-3. The sender worker reads the current file in chunks from `public/sender.worker.js`.
-4. Chunks are sent over the data channel with backpressure control.
-5. Receiver writes to memory or OPFS depending on size/support/settings.
-6. On EOF, the final Blob/File is assembled, stored, and surfaced in the UI.
+**Preferences** are in `localStorage`, under the same keys that DropSilk 3 used, so that settings carry
+over. `features/settings/preferences.ts` also converts the older formats.
 
-OPFS safe mode is used to avoid exhausting tab memory on large receives.
+**Dialogs** live in a store rather than in the URL, so that opening one never disturbs a flight.
+`DialogHost` loads the open one, and keeps a closed one until its animation is over. Each dialog renders a
+`HostedDialog`.
 
-## 8) Preview subsystem
+## Styling, themes and motion
 
-The preview system is extension-driven and lazy-loaded.
+Tailwind classes use theme tokens, never fixed colours. `styles/themes.css` defines each palette as a
+handful of `--theme-*` variables, and `styles/globals.css` turns those into the tokens.
 
-- `previewConfig.js` maps file types to extensions and handlers.
-- `previewManager.js` chooses a handler, loads dependencies, and mounts preview UI.
-- Handlers live in `preview/handlers/`.
+`applyTheme` puts the saved choices on `<html>`: the `dark` class, `data-theme`, `data-motion`,
+`data-glass` and `data-font`. A small inline script does the same before the first paint, so that the
+default theme never flashes. The two have to stay in step.
 
-Supported handler groups include:
+The interface is flat, and hovering never moves anything. Motion is for things that arrive, leave or
+change. Transitions have no duration unless they set one. Every animation has to stop when
+`data-motion` is `off` and when the system asks for reduced motion; scripts can ask `isMotionOff`.
 
-- images
-- HEIC/HEIF
-- audio
-- code/text
-- Markdown
-- PDF
-- DOCX
-- PPTX
-- PSD
-- XLSX/XLS/CSV
+## Languages
 
-Important details:
+Translations are JSON files in `src/i18n/locales`, built on i18next. English is bundled, because the
+prerendered page is in English. The others load on demand.
 
-- Markdown is sanitized.
-- PPTX preview requires explicit upload consent and backend availability.
-- Some handlers load their own external styles or heavy libraries only when used.
+- Every string that people see goes through `t()`, and engines use `i18n.t()`.
+- Add a key to `en.json` first, and then to every other language. Missing ones fall back to English.
 
-Adding a new preview:
+## Desktop app
 
-1. Create `src/js/preview/handlers/<type>Preview.js`.
-2. Register extensions and handler import in `previewConfig.js`.
-3. Add any consent or stylesheet requirements there as well.
+`apps/desktop` wraps the same build in Electron. The page gets one extra thing, `window.dropsilkDesktop`,
+whose type is in `apps/web/src/lib/desktop.ts`: native pickers for files and folders, and a way to read
+what was picked. Without it, the web app uses the browser's own file inputs.
 
-## 9) Screen sharing
+- **Pages** come from `app://dropsilk/`. `assets.ts` maps each path to a file in the bundle and refuses
+  anything outside it.
+- **Files** picked in a native dialog get a random id. The page reads ranges by id and never learns a
+  path, so it can't ask for a file that nobody picked.
+- **Isolation.** The renderer is sandboxed, with context isolation and without Node. Calls are accepted
+  only from the top frame of the app's own page.
+- **Links** open in the default browser. The window never navigates away or opens another one.
+- **Permissions** are limited to the camera (for QR codes), copying, full screen, screen capture and
+  the local network, and only for the app's own page.
+- **Screen sharing** needs a picker, because Electron has none. `screen-picker.ts` shows the screens and
+  windows in the colours of the current theme. macOS 15 and later use the system's picker.
+- **One copy** runs at a time. Starting a second one brings the first to the front.
 
-Screen sharing has its own session layer in `src/js/network/screenShareSession.js`.
+## Privacy and security
 
-Responsibilities of `screenShareSession.js`:
+What people are told about their data is in the [README](README.md#privacy). In the code, it means:
 
-- track whether local screen share is active
-- manage a second WebSocket attachment for the `screen-share` channel
-- manage a dedicated peer connection for screen-share media
-- keep room state in sync through `roomApi.setParticipantScreenShare()`
-- wake the remote side when a share starts
-- show/hide local and remote stream UI through `ui/streaming.js`
+- File contents, messages and screens never go through the backend. The PowerPoint preview is the only
+  exception, and it asks first.
+- A session's token is its only credential. It stays in memory, and other people only see the public id.
+- Everything in `VITE_*` is public. Secrets belong in the Convex deployment.
+- Analytics scripts load only after consent, and never in the desktop app. reCAPTCHA loads when someone
+  asks for the contact address.
+- Everything received is untrusted: names, sizes, messages and documents alike.
+- Functions that could be abused have a rate limit. A feature whose configuration is missing says so
+  instead of failing silently.
 
-This separation keeps file transfer stable even when screen sharing is toggled.
+## Performance
 
-Browser support behavior is pragmatic:
+- Parse in workers, and load what is heavy on demand.
+- Respect the limits of the data channel. The sender pauses for its buffer and for the receiver.
+- Rows of the queues subscribe to their own file, so that progress never renders the whole list.
+- Heartbeats have a table of their own, so that they don't re-run every query.
+- Animation quality is a performance setting too. The aurora and the glass effects are the most
+  expensive parts of the page.
 
-- mobile/iOS/Android: screen sharing is disabled or audio is unavailable
-- Chrome/Edge/Opera: best support, especially for tab audio
-- Firefox: tab audio only
-- Safari: more limited audio support
+## Accessibility
 
-## 10) UI architecture
+- Everything works with a keyboard, including reordering the queue.
+- Buttons without text have a label, and changes that matter are announced through a live region.
+- Keep focus visible, and keep it inside an open dialog.
+- Never rely on colour alone, since every palette has its own.
 
-UI responsibilities are intentionally split:
+## Tests
 
-- `ui/dom.js`: stable element map
-- `ui/events.js`: user input, drag-and-drop, OTP inputs, room actions, screen-share triggers
-- `ui/view.js`: queue/dashboard/network/onboarding rendering helpers
-- `ui/streaming.js`: stream-specific UI
-- `ui/modals.js`: modal orchestration and delegation to feature modules
-- `ui/onboarding.js`: welcome/invite overlays and positioning logic
-- `ui/effects.js`: animation quality/performance classes
-- `ui/drawer.js`: responsive drawer behavior
+| Where                                  | What they cover                                                                    |
+| :------------------------------------- | :--------------------------------------------------------------------------------- |
+| `tests/backend`                        | The Convex functions, against `convex-test`                                        |
+| `tests/apps/web`                       | The engines: transfers over a simulated channel, links, chat, preferences, formats |
+| `tests/apps/web/e2e`                   | Whole flights with Playwright: two headless browsers and a real Convex deployment  |
+| `tests/apps/desktop`                   | Path handling, file access, navigation and permissions, without starting Electron  |
 
-Feature modules extend this core shell:
+Tests never sit next to the code. The tests for `apps/web/src/lib/files.ts` are in
+`tests/apps/web/lib/files.test.ts`. One Vitest configuration has a project for each part, so
+`bun run test --project web` runs only the web app's.
 
-- `features/chat/`: chat state/view/events
-- `features/contact/`: contact modal and email reveal flow
-- `features/invite/`: QR/share modal behavior
-- `features/settings/`: settings persistence and settings UI
-- `features/theme/`: theme application and QR regeneration
-- `features/zip/`: ZIP modal state and actions
+`bun run test` runs everything except the Playwright suite, and so does CI. Pushing a version tag starts
+the release workflow, which builds the desktop app on all three systems.
 
-Electron support is progressive enhancement. When `window.electronAPI` exists,
-the UI can route file/folder picking through native dialogs instead of browser
-inputs.
+Some things need a person, because headless browsers can't show them properly:
 
-## 11) Styling and theming
+- transfers between two real devices, on the same network and on different ones
+- screen sharing with sound, in each browser
+- Safe Mode with files of several gigabytes
+- the native pickers and the screen picker of the desktop app
 
-Styles are loaded from `src/styles/index.css`, which aggregates:
+## Common changes
 
-- `base/`
-- `layout/`
-- `components/`
-- `utilities.css`
-- `responsive.css`
-- generated theme imports from `themes/*.css`
+**A preview for another kind of file**
 
-Theme system details:
+1. Add the kind and its extensions to `features/preview/preview-types.ts`.
+2. Write the previewer in `features/preview/previewers`, as a default export that takes
+   `PreviewerProps`. Parse in a worker if it can take long.
+3. Add it to `PREVIEWERS` in `preview-dialog.tsx`. TypeScript complains until you do.
+4. Extend `tests/apps/web/features/preview/preview-types.test.ts`.
 
-- Theme name is stored separately from light/dark mode.
-- The document uses `data-theme` and `data-mode` attributes.
-- `scripts/update-themes.js` generates `themeConfig.gen.js` from
-  `scripts/theme-config.js` and the actual theme CSS files present on disk.
-- `features/theme/index.js` uses the generated config to update meta theme color
-  and to regenerate QR codes when needed.
+**A setting**
 
-The architecture includes a catalog of named themes plus a mode toggle.
+1. In `features/settings/preferences.ts`, add it to `Preferences`, `DEFAULT_PREFERENCES` and `CODECS`.
+2. Add its control to `settings-list.tsx`, and mention it in `settings-summary.tsx`.
+3. Read it with `usePreferences` where it takes effect.
+4. If it changes how the page looks, extend `applyTheme` and the inline script next to it.
 
-## 12) Internationalisation
+**A theme**
 
-i18n is built on `i18next` and locale JSON files under `src/locales/`.
+1. Add it to `THEMES` in `features/theme/themes.ts`.
+2. Add a `:root[data-theme="<id>"]` block to `styles/themes.css`, and one with `.dark` for dark mode.
+3. Look at it in both modes. Text in the primary colour has to stay readable.
 
-The frontend uses generated locale metadata:
+**A language**
 
-- `scripts/generate-locales.js` scans locale files and produces `src/js/locales.gen.js`
-- `src/js/i18n.js` imports `SUPPORTED_LOCALES` from that generated file
-- `scripts/update-locales.js` keeps locale wiring and labels synchronized
+1. Copy `en.json` to `src/i18n/locales/<code>.json` and translate it.
+2. Add the code and its name to `LANGUAGES` in `src/i18n/index.ts`. The settings list it by itself.
 
-The app translates:
+**A dialog**
 
-- static DOM nodes via `[data-i18n]`
-- runtime strings via `i18next.t(...)`
+1. Add its id to `DialogState` in `features/dialogs/dialog-store.ts`.
+2. Write it as a default export around `HostedDialog`, or `InfoDialog` if it is mostly text.
+3. Add it to `dialog-host.tsx`, and open it with `openDialog`. If the header, the footer or the menu
+   links to it, add it to `site-links.ts` and `linked-dialogs.ts` instead.
 
-Guidelines:
+**Something that both people on a flight share**
 
-- add keys to `en.json` first
-- keep keys descriptive and scoped
-- do not hardcode user-facing strings in JS unless there is a strong reason
+1. Extend the participant or the room in `convex/schema.ts`, and the views in `convex/protocol.ts`.
+2. Add a mutation to `convex/rooms.ts`, and test it in `tests/backend`.
+3. React to the change of the room in the feature that owns it. If it needs a connection, add a channel
+   to `CHANNELS` and the schema, and a `ChannelDriver` to `DRIVERS` in `flight.ts`.
 
-## 13) Privacy, consent, and third-party scripts
+## Known limitations
 
-Consent-sensitive features are deferred until needed.
-
-- Privacy consent gates Google Analytics, Vercel Speed Insights, and Vercel Analytics.
-- `app.js` activates deferred scripts only after explicit consent.
-- reCAPTCHA is lazy-loaded only when the user asks to reveal the contact email.
-- PPTX preview requires separate explicit upload consent.
-
-Client-side rules:
-
-- no secrets in client code
-- only public values use `VITE_*`
-- external scripts should load lazily whenever possible
-
-## 14) Build system and environments
-
-Tooling:
-
-- Vite for web builds and dev server
-- Vitest for tests
-- Electron + electron-builder for desktop packaging
-
-Scripts in `package.json`:
-
-- `pnpm dev`: generates version/locales/themes, then runs Vite
-- `pnpm build:web`: generates version/locales/themes, then builds web output
-- `pnpm dev:electron`: runs Vite plus Electron
-- `pnpm build:electron`: builds web assets with `--base=./` and packages Electron
-- `pnpm test`: regenerates locales/themes, then runs Vitest
-
-Generated build metadata:
-
-- `generate-version.js` writes `src/js/version.gen.js`
-- branch/build metadata is derived from git or Vercel env vars
-
-Environment values used by the frontend:
-
-- `VITE_API_BASE_URL`
-- `VITE_RECAPTCHA_SITE_KEY`
-
-Runtime config behavior in `src/js/config.js`:
-
-- API base URL is normalized for LAN usage when possible
-- production builds default to the Render backend
-- dev and preview builds connect to the local backend on port `8080`
-- WebSocket URL and API base URL are resolved separately
-
-## 15) Testing and manual QA
-
-The repo includes a real test suite.
-
-Test setup:
-
-- Vitest with `jsdom`
-- shared mocks in `tests/setup.js`
-- custom pretty reporter for local runs
-
-Coverage areas include:
-
-- state/store behavior
-- queue and transfer flows
-- previews
-- settings and settings UI
-- onboarding and modals
-- i18n
-- contact flow
-- streaming behavior
-- security helpers
-- ZIP/XLSX/QR related logic
-
-Manual QA is still important for:
-
-- real browser-to-browser transfers
-- cross-browser screen sharing
-- very large file receives and OPFS behavior
-- Electron-native picker flows
-- production-like privacy/analytics consent behavior
-
-## 16) Performance guidelines
-
-- Keep heavy libraries lazy.
-- Use the worker for file reads instead of blocking the main thread.
-- Respect data-channel backpressure.
-- Prefer OPFS for large receives when supported.
-- Avoid repeated DOM reads/writes inside tight loops.
-- Hidden animated elements must be paused or removed from layout.
-- Treat animation quality settings as a performance control, not just a visual preference.
-
-## 17) Accessibility notes
-
-- Keyboard interaction matters for modals, OTP inputs, drawer navigation, and controls.
-- Reduced motion is respected through both system preference and user settings.
-- Focus visibility should remain intact when adding new UI.
-- Screen-sharing and media controls should continue to expose clear labels and states.
-
-## 18) Security notes
-
-- File contents stay peer-to-peer except optional consented preview uploads such as PPTX.
-- WebRTC traffic is encrypted by the browser stack.
-- Markdown and preview content must remain sanitized.
-- reCAPTCHA is loaded on demand only for the contact flow.
-- Client code must not contain secrets.
-- Backend-dependent features should fail closed and visibly when config is missing.
-
-## 19) Common workflows
-
-Add a new room/session capability:
-
-1. Update the backend contract first.
-2. Extend `roomApi.js` or `websocket.js` as appropriate.
-3. Apply room summary changes in `roomSession.js`.
-4. Reflect state in `ui/view.js` or the relevant feature module.
-
-Add a new file preview:
-
-1. Create a handler in `preview/handlers/`.
-2. Register it in `previewConfig.js`.
-3. Lazy-load any heavy dependency.
-4. Add tests for extension routing and handler behavior where feasible.
-
-Add a new setting:
-
-1. Define persistence in `features/settings/settingsData.js`.
-2. Render controls in `features/settings/settingsUI.js`.
-3. Apply side effects in the owning module, such as `ui/effects.js` or `features/theme/index.js`.
-4. Add or update tests.
-
-Add a new theme:
-
-1. Add `<theme>.css` under `src/styles/themes/`.
-2. Add its metadata to `scripts/theme-config.js`.
-3. Run `pnpm update-themes`.
-
-Add a new locale:
-
-1. Add `src/locales/<code>.json`.
-2. Run `pnpm gen:locales` and `pnpm update-locales`.
-3. Fill translations and verify selector labels.
-
-## 20) Known limitations and cross-browser notes
-
-- OPFS is not available in every browser; the app falls back to memory.
-- Mobile browsers have limited or no screen-share support, especially for audio.
-- Firefox screen-share audio support is narrower than Chromium-based browsers.
-- PPTX preview depends on backend availability, UploadThing, consent, and external viewing.
-- Very restrictive networks can still block peer connectivity even with TURN.
-- Some preview and visual effects behave slightly differently across browsers.
-
----
-
-If you are unsure where something belongs:
-
-- Room or connection lifecycle: `network/`
-- File-transfer mechanics: `transfer/`
-- Preview rendering: `preview/`
-- Domain-specific UI slice: `features/`
-- Shared DOM/view orchestration: `ui/`
-- Small shared utility: `utils/`
-- Build-time generation: `scripts/`
+- A flight has two people.
+- Some networks block direct connections. Without a TURN relay configured, those people can't connect.
+- An interrupted file starts over. It doesn't continue where it stopped.
+- Without Safe Mode, received files are held by the browser until the tab closes, which can be too much
+  for very large ones. Safe Mode needs a browser with the origin private file system.
+- Phones and tablets can't share their screen.
+- Chrome and Edge can share sound from the whole screen on Windows and Linux, but only from a tab on
+  macOS. Firefox is limited to tabs, and Safari can't share sound.
+- PowerPoint previews need the backend, consent and Microsoft's viewer.
+- The desktop apps aren't signed, so Windows and macOS warn about them.

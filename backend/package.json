@@ -1,0 +1,26 @@
+{
+    "name": "@dropsilk/backend",
+    "version": "4.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./api": "./convex/_generated/api.js",
+        "./dataModel": "./convex/_generated/dataModel.d.ts",
+        "./protocol": "./convex/protocol.ts"
+    },
+    "scripts": {
+        "dev": "convex dev",
+        "deploy": "convex deploy",
+        "typecheck": "tsc --noEmit -p convex"
+    },
+    "dependencies": {
+        "@convex-dev/rate-limiter": "latest",
+        "convex": "^1.52.0",
+        "convex-helpers": "latest",
+        "ipaddr.js": "latest"
+    },
+    "devDependencies": {
+        "@types/node": "latest",
+        "typescript": "^7.1.2"
+    }
+}

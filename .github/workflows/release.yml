@@ -1,56 +1,44 @@
-name: Build and Release
+name: Release Desktop App
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
+    push:
+        tags:
+            - "v*.*.*"
 
 permissions:
-  contents: write
+    contents: write
 
 jobs:
-  build-and-release:
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      # --- LINUX FIX ---
-      # AppImage generation requires libfuse2 on Ubuntu 22.04+ runners.
-      # Without this, the build often silently fails or errors out on 'appimagetool'.
-      - name: Install Linux Dependencies
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libfuse2
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-        working-directory: ./frontend
-
-      - name: Build & Publish
-        # We add --linux --win --mac explicitly to be safe,
-        # though Electron Builder usually auto-detects based on OS.
-        # But since we are relying on the matrix to separate them,
-        # standard build command is fine.
-        run: bun run build:electron -- --publish always
-        working-directory: ./frontend
+    release:
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [macos-latest, ubuntu-latest, windows-latest]
+        runs-on: ${{ matrix.os }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VITE_API_BASE_URL: https://dropsilk-backend.onrender.com
+            VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL }}
+            VITE_CONVEX_SITE_URL: ${{ vars.VITE_CONVEX_SITE_URL }}
+            VITE_RECAPTCHA_SITE_KEY: ${{ vars.VITE_RECAPTCHA_SITE_KEY }}
+        steps:
+            # Without these, the build succeeds but the app can't reach its backend.
+            - name: Check the configuration
+              shell: bash
+              run: |
+                  : "${VITE_CONVEX_URL:?Add it to the repository variables}"
+                  : "${VITE_CONVEX_SITE_URL:?Add it to the repository variables}"
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+            - uses: oven-sh/setup-bun@v2
+            - run: bun install --frozen-lockfile
+            - run: bun run test
+            - name: Install what AppImages need
+              if: runner.os == 'Linux'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y libfuse2
+            - name: Build and publish
+              run: bun run build:desktop --publish always
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

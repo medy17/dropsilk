@@ -1,0 +1,259 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+@import "tw-animate-css";
+@import "./themes.css";
+@import "./glass.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+    --background: var(--theme-page);
+    --foreground: #09090b;
+    --card: var(--theme-panel);
+    --card-foreground: var(--foreground);
+    --popover: var(--theme-panel);
+    --popover-foreground: var(--foreground);
+    --primary: var(--theme-primary);
+    /* Black or white, whichever reads better on the palette's primary. */
+    --primary-foreground: oklch(from var(--theme-primary) clamp(0, (0.66 - l) * 1000, 1) 0 0);
+    --brand: var(--theme-primary);
+    --brand-secondary: var(--theme-secondary);
+    --secondary: color-mix(in oklab, var(--theme-primary) 12%, var(--theme-panel));
+    --secondary-foreground: var(--foreground);
+    --muted: color-mix(in oklab, var(--foreground) 5%, var(--theme-panel));
+    --muted-foreground: #6b6b73;
+    --accent: color-mix(in oklab, var(--theme-primary) 16%, var(--theme-panel));
+    --accent-foreground: var(--foreground);
+    --destructive: var(--theme-danger);
+    --success: var(--theme-success);
+    --border: var(--theme-border);
+    --input: color-mix(in oklab, var(--foreground) 16%, transparent);
+    --ring: var(--theme-primary);
+    --track: var(--theme-track);
+    --dropzone: var(--theme-dropzone);
+    --dropzone-border: var(--theme-dropzone-border);
+    --dropzone-active: var(--theme-dropzone-active);
+
+    --font-sans:
+        "Google Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Google Sans Code Variable", ui-monospace, Menlo, Consolas, monospace;
+    --radius: 0.75rem;
+}
+
+.dark {
+    --foreground: #f4f4f5;
+    --muted-foreground: #a1a1aa;
+    color-scheme: dark;
+}
+
+:root[data-font="system"] {
+    --font-sans:
+        -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-brand: var(--brand);
+    --color-brand-secondary: var(--brand-secondary);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-success: var(--success);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-track: var(--track);
+    --color-dropzone: var(--dropzone);
+    --color-dropzone-border: var(--dropzone-border);
+
+    --font-sans: var(--font-sans);
+    --font-mono: var(--font-mono);
+
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+
+    /* The interface is flat. Copied components keep their shadow classes, which do nothing. */
+    --shadow-2xs: 0 0 #0000;
+    --shadow-xs: 0 0 #0000;
+    --shadow-sm: 0 0 #0000;
+    --shadow-md: 0 0 #0000;
+    --shadow-lg: 0 0 #0000;
+    --shadow-xl: 0 0 #0000;
+    --shadow-2xl: 0 0 #0000;
+
+    /* Hover states change instantly. Motion that needs time sets its own duration. */
+    --default-transition-duration: 0s;
+
+    --animate-pop-in: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    --animate-bob: bob 0.6s ease-in-out infinite alternate;
+    --animate-wobble: wobble 3s ease-in-out infinite;
+    --animate-heartbeat: heartbeat 2s ease-in-out infinite;
+
+    @keyframes pop-in {
+        from {
+            opacity: 0;
+            scale: 0;
+        }
+    }
+
+    @keyframes bob {
+        to {
+            translate: 0 -8px;
+        }
+    }
+
+    @keyframes wobble {
+        0%,
+        100% {
+            rotate: -2deg;
+        }
+
+        50% {
+            rotate: 2deg;
+        }
+    }
+
+    @keyframes heartbeat {
+        0%,
+        100% {
+            opacity: 0.7;
+        }
+
+        50% {
+            scale: 1.05;
+        }
+    }
+}
+
+/* The two-tone wash behind buttons and small tiles. It follows the palette. */
+@utility tint-primary {
+    --tint-from: color-mix(in srgb, var(--theme-primary) 15%, transparent);
+    --tint-to: color-mix(in srgb, var(--theme-secondary) 12%, transparent);
+    background-image: linear-gradient(90deg, var(--tint-from), var(--tint-to));
+
+    &:is(button, a):hover {
+        background-color: color-mix(in srgb, var(--theme-primary) 14%, transparent);
+    }
+}
+
+@utility tint-secondary {
+    --tint-from: color-mix(in srgb, var(--theme-secondary) 15%, transparent);
+    --tint-to: color-mix(in srgb, var(--theme-primary) 10%, transparent);
+    background-image: linear-gradient(90deg, var(--tint-from), var(--tint-to));
+
+    &:is(button, a):hover {
+        background-color: color-mix(in srgb, var(--theme-secondary) 14%, transparent);
+    }
+}
+
+@utility tint-destructive {
+    background-color: color-mix(in srgb, var(--theme-danger) 13%, transparent);
+
+    &:is(button, a):hover {
+        background-color: color-mix(in srgb, var(--theme-danger) 24%, transparent);
+    }
+}
+
+/* The same wash for rows and icon tiles, which are quieter than buttons. */
+@utility tint-subtle {
+    background-image: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--theme-primary) 8%, transparent),
+        color-mix(in srgb, var(--theme-secondary) 6%, transparent)
+    );
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in oklab, var(--foreground) 32%, transparent) transparent;
+    }
+
+    body {
+        @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+        overflow-x: clip;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+/* Another palette fades in. */
+body,
+header,
+footer,
+[data-slot="card"] {
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+/* The content of a dialog follows its frame in. */
+@keyframes dialog-reveal {
+    from {
+        opacity: 0;
+        translate: var(--reveal-from);
+    }
+}
+
+[data-slot="dialog-content"][data-state="open"] > :not([data-slot="dialog-close"]) {
+    --reveal-from: 20px 0;
+    animation: dialog-reveal 0.4s ease-out backwards;
+
+    @media (width >= 64rem) {
+        --reveal-from: 0 10px;
+    }
+
+    &:nth-child(1) {
+        animation-delay: 0.05s;
+    }
+
+    &:nth-child(n + 2) {
+        animation-delay: 0.1s;
+    }
+}
+
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-slot$="-content"],
+    [data-slot$="-content"] > *,
+    [data-slot$="-overlay"],
+    .animate-in,
+    .animate-pop-in,
+    .animate-bob,
+    .animate-wobble,
+    .animate-heartbeat {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+    }
+}

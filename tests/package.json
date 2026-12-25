@@ -1,0 +1,34 @@
+{
+    "name": "@dropsilk/tests",
+    "version": "4.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "vitest run",
+        "test:e2e": "playwright test --config apps/web/e2e/playwright.config.ts",
+        "typecheck": "tsc -p apps/web && tsc -p apps/desktop && tsc -p backend"
+    },
+    "devDependencies": {
+        "@convex-dev/rate-limiter": "latest",
+        "@dropsilk/backend": "workspace:*",
+        "@edge-runtime/vm": "latest",
+        "@playwright/test": "1.66.1",
+        "@testing-library/react": "^16.3.3",
+        "@types/dom-webcodecs": "^0.1.19",
+        "@types/node": "^26.6.12",
+        "@types/react": "^19.3.4",
+        "@types/react-dom": "^19.3.0",
+        "convex": "^1.52.0",
+        "convex-test": "latest",
+        "electron": "^45.8.2",
+        "i18next": "^27.2.16",
+        "jsdom": "^31.3.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "sonner": "^2.0.8",
+        "typescript": "^7.1.2",
+        "vite": "^8.4.6",
+        "vitest": "^5.1.2",
+        "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+    }
+}

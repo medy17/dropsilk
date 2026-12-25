@@ -1,0 +1,60 @@
+/* The material for menus, popovers and dialog backdrops.
+ * data-glass="off" renders every recipe solid. */
+:root {
+    --glass-popover-opacity: 0.74;
+    --glass-popover-blur: 28px;
+    --glass-saturation: 1.8;
+    --glass-edge: color-mix(in oklab, var(--foreground) 12%, transparent);
+    --glass-scrim: color-mix(in oklab, black 40%, transparent);
+    --glass-scrim-blur: 6px;
+}
+
+.dark {
+    --glass-popover-opacity: 0.7;
+    --glass-popover-blur: 32px;
+    --glass-saturation: 1.5;
+    --glass-scrim: color-mix(in oklab, black 55%, transparent);
+}
+
+@media (prefers-contrast: more) {
+    :root,
+    .dark {
+        --glass-popover-opacity: 0.94;
+        --glass-edge: color-mix(in oklab, var(--foreground) 32%, transparent);
+    }
+}
+
+@layer components {
+    .glass-popover {
+        border-color: var(--glass-edge);
+        background: color-mix(
+            in oklab,
+            var(--popover) calc(var(--glass-popover-opacity) * 100%),
+            transparent
+        );
+        backdrop-filter: blur(var(--glass-popover-blur)) saturate(var(--glass-saturation));
+    }
+
+    .glass-scrim {
+        background: var(--glass-scrim);
+        backdrop-filter: blur(var(--glass-scrim-blur));
+    }
+}
+
+:root[data-glass="off"] :is(.glass-popover, .glass-scrim) {
+    backdrop-filter: none !important;
+}
+
+:root[data-glass="off"] .glass-popover {
+    background: var(--popover) !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :is(.glass-popover, .glass-scrim) {
+        backdrop-filter: none !important;
+    }
+
+    .glass-popover {
+        background: var(--popover) !important;
+    }
+}
