@@ -198,8 +198,7 @@ uses a backend that is already running.
 
 To deploy only the backend, run `bun run deploy` in `backend`.
 
-The pages are prerendered. The server only answers unknown addresses and forwards the decoy WordPress
-paths.
+The pages are prerendered. The server only answers unknown addresses.
 
 **Desktop app.** `bun run build:desktop` writes to `apps/desktop/release`: an NSIS installer on Windows,
 a DMG on macOS and an AppImage on Linux. None of them are signed with a certificate, so Windows and

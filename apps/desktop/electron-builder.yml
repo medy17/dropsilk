@@ -30,5 +30,7 @@ mac:
         NSCameraUsageDescription: DropSilk uses the camera to scan the QR code of a flight.
 linux:
     target: AppImage
+    # The default is the package name, and AppImage rejects its slash.
+    executableName: dropsilk
     category: Network
     icon: ../web/public/favicons/favicon-512x512.png

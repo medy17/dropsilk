@@ -258,8 +258,7 @@ previewer that loads on demand. Video is the exception, because the player bring
 ## Web app
 
 `apps/web` is a TanStack Start app with two pages, `/` and `/status`. Both are prerendered at build time
-and hydrate in the browser. Beyond that, the Nitro server only answers unknown addresses and forwards the
-decoy WordPress paths.
+and hydrate in the browser. Beyond that, the Nitro server only answers unknown addresses.
 
 **State** is in small zustand stores, one per concern: `useFlight`, `useTransfer`, `useChat`,
 `useScreenShare`, `useDialogs`, `useOnboarding` and `usePreferences`.

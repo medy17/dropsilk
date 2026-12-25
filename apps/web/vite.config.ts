@@ -6,9 +6,6 @@ import { nitro } from "nitro/vite"
 import { defineConfig } from "vite"
 import packageJson from "./package.json" with { type: "json" }
 
-/** The server that the decoy WordPress paths have always been forwarded to. */
-const HONEYPOT_ORIGIN = "https://dropsilk-server.onrender.com"
-
 function git(...args: string[]) {
     try {
         return execFileSync("git", args, { encoding: "utf8", stdio: "pipe" }).trim()
@@ -37,13 +34,6 @@ export default defineConfig({
         }),
         react(),
         tailwindcss(),
-        nitro({
-            routeRules: {
-                "/wp-admin/**": { proxy: `${HONEYPOT_ORIGIN}/wp-admin/**` },
-                "/wordpress/**": { proxy: `${HONEYPOT_ORIGIN}/wordpress/**` },
-                "/wp-login.php": { proxy: `${HONEYPOT_ORIGIN}/wp-login.php` },
-                "/honeypot-leaderboard": { proxy: `${HONEYPOT_ORIGIN}/honeypot-leaderboard` }
-            }
-        })
+        nitro()
     ]
 })
